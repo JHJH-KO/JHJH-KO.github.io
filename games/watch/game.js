@@ -156,8 +156,13 @@ function modal(h) { $('md').hidden = false; $('md').firstChild.innerHTML = h; re
 const closeM = () => { $('md').hidden = true };
 
 // ---------- 장면
-const R = new T.WebGLRenderer({ canvas: $('cv'), antialias: true });
-const PH = matchMedia('(pointer:coarse)').matches; let PR = Math.min(devicePixelRatio || 1, PH ? 1.7 : 2); R.setPixelRatio(PR); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.02; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
+const R = new T.WebGLRenderer({ canvas: $('cv'), antialias: true, powerPreference: 'high-performance' });
+const PH = matchMedia('(pointer:coarse)').matches, PR0 = Math.min(devicePixelRatio || 1, PH ? 1.7 : 2);
+// 화질 단계: [해상도, 접촉 그림자와 심도, 그림자 지도]. 약한 기기는 중간에서 시작하고, 버벅이면 저절로 내려간다
+const LV = [[2, 1, 2048], [1.5, 1, 2048], [1.5, 0, 2048], [1.25, 0, 1024], [1, 0, 1024], [.8, 0, 512]], SUNS = [];
+const WEAK = (() => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'), n = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; return /swiftshader|llvmpipe|basic render|intel.*hd graphics|intel.*uhd|mali-(4|t|g3|g5)|adreno.{0,8}[3-5]\d\d|powervr/i.test(n) || (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4 })();
+let lv = Math.max(WEAK ? 2 : 0, +(sessionStorage.getItem('sigyebang_lv') || 0)); const LOW = PH || WEAK, lvS = n => Math.min(PH ? 1024 : 2048, LV[n][2]), lvK = n => [Math.min(PR0, LV[n][0]), LV[n][1], lvS(n)] + '';
+let PR = Math.min(PR0, LV[lv][0]); R.setPixelRatio(PR); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.02; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
 const sc = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, 2, 900); cam.up.set(0, 0, 1); sc.background = new T.Color(0x17110d); sc.fog = new T.Fog(0x17110d, 260, 560);
 { // 스튜디오 조명을 구워 금속에 비치는 환경맵으로 쓴다
   const e = new T.Scene(), box = (c, i, w, h, x, y, z) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(i), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); e.add(m) };
@@ -165,7 +170,7 @@ const sc = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, 2, 900); cam.up.s
   box(0xfff0da, 1.5, 26, 9, -4, 20, 20); box(0xfff0da, 2.6, 9, 4, -12, 20, 22); box(0xffffff, .85, 9, 22, 14, 2, 26); box(0xd8e6ff, 1.5, 8, 26, -30, 2, 10); box(0xffd9a8, 1.5, 6, 24, 30, -4, 12); box(0xffffff, .9, 30, 4, 0, -30, 16); box(0xfff6e8, 1.15, 18, 9, 2, -10, 30); box(0xffffff, 2.4, 1.2, 16, -9, -6, 26); box(0x2c2a24, 1, 80, 80, 0, 0, -20);
   const g = new T.PMREMGenerator(R); sc.environment = g.fromScene(e, .025).texture; g.dispose();
 }
-const sun = new T.DirectionalLight(0xfff0dc, .92); sun.position.set(-46, 40, 105); sun.castShadow = true; sun.shadow.mapSize.set(PH ? 1024 : 2048, PH ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -78, right: 78, top: 66, bottom: -66, near: 20, far: 230 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .05; sun.shadow.radius = 3.2; sc.add(sun, sun.target, new T.HemisphereLight(0xffffff, 0x6a5a48, .3));
+const sun = new T.DirectionalLight(0xfff0dc, .92); sun.position.set(-46, 40, 105); sun.castShadow = true; sun.shadow.mapSize.set(lvS(lv), lvS(lv)); SUNS.push(sun); Object.assign(sun.shadow.camera, { left: -78, right: 78, top: 66, bottom: -66, near: 20, far: 230 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .05; sun.shadow.radius = 3.2; sc.add(sun, sun.target, new T.HemisphereLight(0xffffff, 0x6a5a48, .3));
 { // 책상과 고무 매트
   const wood = cv(1024, 1024, (g, w, h) => { g.fillStyle = '#5a3a22'; g.fillRect(0, 0, w, h); for (let i = 0; i < 700; i++) { const y = Math.random() * h, a = Math.random() * 14; g.strokeStyle = `rgba(${Math.random() < .5 ? '30,16,8' : '150,100,60'},${Math.random() * .16})`; g.lineWidth = .5 + Math.random() * 2.5; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * .3, y + a, w * .6, y - a, w, y + a * .4); g.stroke() } g.fillStyle = 'rgba(15,8,4,.7)'; for (const y of [0, 340, 690]) g.fillRect(0, y, w, 3) });
   const wt = tex(wood, 2.4); wt.encoding = T.sRGBEncoding; const d = mesh(new T.PlaneGeometry(900, 700), std({ map: wt, roughness: .5, metalness: 0, envMapIntensity: .5 }), 0, 60, -2.6); d.castShadow = false; sc.add(d);
@@ -174,8 +179,8 @@ const sun = new T.DirectionalLight(0xfff0dc, .92); sun.position.set(-46, 40, 105
   const m = ext(s, 2.6, .4, std({ color: 0x15382e, roughness: .85 }), -2.6), t = new T.ShapeGeometry(s), uv = t.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 230 + .5, uv.getY(i) / 156 + .5); const q = mesh(t, std({ map: mm, roughness: .82, envMapIntensity: .9 }), 0, 0, .02); q.castShadow = false; sc.add(m, q);
 }
 { // 기름 종지, 드라이버 거치대, 유리 덮개
-  const oil = new T.Group(); oil.add(cyl(17, 2.4, std({ color: 0x3a2417, roughness: .45 }), 0, 0, 1.2, 64)); OILC.forEach((c, i) => { const a = i * TAU / 3 + .5, x = Math.cos(a) * 9, y = Math.sin(a) * 9; oil.add(cyl(5.2, 4, std({ color: 0xe9ecec, roughness: .2 }), x, y, 4.2, 40), cyl(4.4, .2, new T.MeshPhysicalMaterial({ color: new T.Color(c).convertSRGBToLinear(), roughness: .05, clearcoat: 1 }), x, y, 6.2, 40)); const r = new T.Mesh(new T.TorusGeometry(4.8, .42, 12, 48), std({ color: 0xe9ecec, roughness: .2 })); r.position.set(x, y, 6.2); oil.add(r) }); oil.position.set(82, 53, 0); oil.scale.setScalar(.72); sc.add(oil);
-  const rk = new T.Group(), wd = std({ color: 0x4a2d1a, roughness: .5 }); rk.add(mesh(new T.BoxGeometry(46, 20, 1.6), wd, 0, 0, .8), mesh(new T.BoxGeometry(2.6, 20, 4.4), wd, -14, 0, 2.2), mesh(new T.BoxGeometry(2.6, 20, 4.4), wd, 12, 0, 2.2)); DRV.slice(0, 3).concat([['', '#c8a23a'], ['', '#7a7d82']]).forEach(([, c], i) => { const g = new T.Group(); g.add(cyl(.6, 7, M.steel, 0, 0, 3.5, 16), cyl(1.35, 24, M.steel, 0, 0, 19, 6), cyl(1.7, 4, std({ color: c, roughness: .35 }), 0, 0, 33, 28), cyl(1.45, 1.2, M.polish, 0, 0, 35.6, 28)); g.rotation.y = PI / 2; g.position.set(-19, -7.6 + i * 3.8, 5.7); rk.add(g) }); rk.position.set(42, 53, 0); sc.add(rk);
+  const oil = new T.Group(); oil.add(cyl(17, 2.4, std({ color: 0x3a2417, roughness: .45 }), 0, 0, 1.2, 64)); OILC.forEach((c, i) => { const a = i * TAU / 3 + .5, x = Math.cos(a) * 9, y = Math.sin(a) * 9; oil.add(cyl(5.2, 4, std({ color: 0xe9ecec, roughness: .2 }), x, y, 4.2, 40), cyl(4.4, .2, new T.MeshPhysicalMaterial({ color: new T.Color(c).convertSRGBToLinear(), roughness: .05, clearcoat: 1 }), x, y, 6.2, 40)); const r = new T.Mesh(new T.TorusGeometry(4.8, .42, 12, 48), std({ color: 0xe9ecec, roughness: .2 })); r.position.set(x, y, 6.2); oil.add(r) }); oil.position.set(82, 53, 0); oil.scale.setScalar(.72); sc.add(bake(oil));
+  const rk = new T.Group(), wd = std({ color: 0x4a2d1a, roughness: .5 }); rk.add(mesh(new T.BoxGeometry(46, 20, 1.6), wd, 0, 0, .8), mesh(new T.BoxGeometry(2.6, 20, 4.4), wd, -14, 0, 2.2), mesh(new T.BoxGeometry(2.6, 20, 4.4), wd, 12, 0, 2.2)); DRV.slice(0, 3).concat([['', '#c8a23a'], ['', '#7a7d82']]).forEach(([, c], i) => { const g = new T.Group(); g.add(cyl(.6, 7, M.steel, 0, 0, 3.5, 16), cyl(1.35, 24, M.steel, 0, 0, 19, 6), cyl(1.7, 4, std({ color: c, roughness: .35 }), 0, 0, 33, 28), cyl(1.45, 1.2, M.polish, 0, 0, 35.6, 28)); g.rotation.y = PI / 2; g.position.set(-19, -7.6 + i * 3.8, 5.7); rk.add(g) }); rk.position.set(42, 53, 0); sc.add(bake(rk));
   const bg = new T.Group(), pr = [[15, 0], [15, 11], [13.5, 15.5], [9, 18.6], [3, 20], [0, 20.2]].map(p => new T.Vector2(...p)), lg = new T.LatheGeometry(pr, 64); lg.rotateX(PI / 2); const gm = M.glass.clone(); gm.side = T.DoubleSide; gm.opacity = .13; const l = mesh(lg, gm); l.layers.set(1); l.castShadow = false; bg.add(l, mesh(new T.SphereGeometry(2, 24, 16), M.brass, 0, 0, 22)); bg.position.set(-108, 26, 0); sc.add(bg);
 }
 const MAC = {}, TGT = new T.CanvasTexture($('tc')); { // 타임그래퍼, 초음파 세척기, 탈자기
@@ -204,7 +209,7 @@ const HL = [ringM(0xffc34d, .95), ringM(0xffc34d, .95)], HR = []; for (let i = 0
 const dustG = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ color: 0xffffff, size: .32 })); W.add(dustG);
 
 // ---------- 접촉 그림자(AO)와 심도. 느린 기기에서는 끈다
-let hq = 1; const PP = (() => {
+let hq = LV[lv][1]; const HQ = () => PP && (S.gq === 2 || hq && S.gq !== 0); const PP = (() => {
   if (!R.capabilities.isWebGL2) { hq = 0; return null }
   const o = {}, q = new T.Mesh(new T.PlaneGeometry(2, 2)), qs = new T.Scene(), qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); q.frustumCulled = false; qs.add(q);
   const vs = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', md = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }), dc = new T.PerspectiveCamera(); md.blending = T.NoBlending;
@@ -266,14 +271,17 @@ const C = { az: -PI / 2, el: 1.04, d: 150, t: new T.Vector3(0, 0, 3), gz: null }
 const seat = () => { const w = innerWidth / innerHeight; return mb && port ? { el: 1.12, d: 138, t: [0, 4, 0], az: -PI / 2 } : { el: port ? 1.08 : .98, d: mb ? 132 : Math.max(port ? 128 / w : 188, (port ? 70 : 172) / (.573 * w)), t: [port || mb ? 0 : 1, port ? -4 : mb ? 2 : 10, 0], az: -PI / 2 } };
 function preset() { C.am = 0; C.gz = seat() }
 // 가까이 볼수록 그림자 지도를 좁혀 또렷하게
-let shw = 0; function shUp() { const h = clamp(C.d * .5, 21, 84) , x = Math.round(C.t.x / 4) * 4, y = Math.round(C.t.y / 4) * 4, k = Math.round(Math.log2(h) * 6); sun.target.position.set(x, y, 0); sun.position.set(x - 46, y + 40, 105); if (k !== shw) { shw = k; const q = 2 ** (k / 6), c = sun.shadow.camera; c.left = c.bottom = -q; c.right = c.top = q; c.updateProjectionMatrix(); sun.shadow.normalBias = q * .0009; sun.shadow.bias = -.00025 } }
+let shw = 0, shq = ''; function shUp() { const h = clamp(C.d * .5, 21, 84) , x = Math.round(C.t.x / 4) * 4, y = Math.round(C.t.y / 4) * 4, k = Math.round(Math.log2(h) * 6); sun.target.position.set(x, y, 0); sun.position.set(x - 46, y + 40, 105); if (shq !== x + ',' + y + ',' + k) { shq = x + ',' + y + ',' + k; shN = 1 } if (k !== shw) { shw = k; const q = 2 ** (k / 6), c = sun.shadow.camera; c.left = c.bottom = -q; c.right = c.top = q; c.updateProjectionMatrix(); sun.shadow.normalBias = q * .0009; sun.shadow.bias = -.00025 } }
 function camUp(dt) {
   if (C.gz) { const k = 1 - Math.exp(-dt * 6), g = C.gz; let da = g.az - C.az; da = Math.atan2(Math.sin(da), Math.cos(da)); C.az += da * k; C.el += (g.el - C.el) * k; C.d += (g.d - C.d) * k; C.t.lerp(v1.fromArray(g.t), k); if (Math.abs(g.d - C.d) < .2 && Math.abs(g.el - C.el) < .004 && Math.abs(da) < .004 && C.t.distanceTo(v1.fromArray(g.t)) < .08) C.gz = null }
   cam.position.set(C.t.x + Math.cos(C.az) * Math.cos(C.el) * C.d, C.t.y + Math.sin(C.az) * Math.cos(C.el) * C.d, C.t.z + Math.sin(C.el) * C.d); cam.lookAt(C.t); shUp();
 }
 const v1 = new T.Vector3(), v2 = new T.Vector3(), q0 = new T.Quaternion(), qF = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), PI);
 let mb = 0, nw = 0, lpz = 300, lpm = 1;
-function fit() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); if (hq) PP.size(w * PR | 0, h * PR | 0); cam.aspect = w / h; mb = S && S.ui ? S.ui === 'm' ? 1 : 0 : PH && Math.min(w, h) <= 600 ? 1 : 0; nw = !mb && w <= 960; document.body.classList.toggle('nw', nw); document.body.classList.toggle('mb', !!mb); document.body.classList.toggle('ls', !!mb && w > h); if (!mb) cam.setViewOffset(w, h, w > 1100 ? 70 : 0, h * .06, w, h); else if (w > h) cam.setViewOffset(w, h, 118, -14, w, h); else cam.setViewOffset(w, h, 0, h * .105, w, h); lpz = Math.round(mb ? w > h ? h * .6 : w * .58 : nw ? Math.min(w * .48, h * .4) : Math.min(h * .53, w * .305)); document.documentElement.style.setProperty('--lp', lpz + 'px'); document.documentElement.style.setProperty('--bh', $('bar').offsetHeight + 'px'); cam.updateProjectionMatrix(); const p = w < h ? 1 : 0; if (p !== port) { port = p; if (J) { loadJob(J); preset('all') } } }
+// 가만히 있을 때는 쉬엄쉬엄 그리고, 그림자는 바뀔 때만 다시 만든다
+var awake = 0, shN = 1; function wake(ms = 700) { awake = Math.max(awake, performance.now() + ms) }
+for (const t of ['pointermove', 'pointerdown', 'pointerup', 'wheel', 'keydown', 'keyup']) addEventListener(t, () => wake(), { capture: true, passive: true });
+function fit() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); if (S && HQ()) PP.size(w * PR | 0, h * PR | 0); wake(400); cam.aspect = w / h; mb = S && S.ui ? S.ui === 'm' ? 1 : 0 : PH && Math.min(w, h) <= 600 ? 1 : 0; nw = !mb && w <= 960; document.body.classList.toggle('nw', nw); document.body.classList.toggle('mb', !!mb); document.body.classList.toggle('ls', !!mb && w > h); if (!mb) cam.setViewOffset(w, h, w > 1100 ? 70 : 0, h * .06, w, h); else if (w > h) cam.setViewOffset(w, h, 118, -14, w, h); else cam.setViewOffset(w, h, 0, h * .105, w, h); lpz = Math.round(mb ? w > h ? h * .6 : w * .58 : nw ? Math.min(w * .48, h * .4) : Math.min(h * .53, w * .305)); document.documentElement.style.setProperty('--lp', lpz + 'px'); document.documentElement.style.setProperty('--bh', $('bar').offsetHeight + 'px'); cam.updateProjectionMatrix(); const p = w < h ? 1 : 0; if (p !== port) { port = p; if (J) { loadJob(J); preset('all') } } }
 addEventListener('resize', fit);
 
 // ---------- 작업대에 시계 올리기
@@ -286,10 +294,10 @@ function shape(k, o) {
 }
 function make(k) {
   const j = J, q = j.p[k], g = shape(k, { sku: skuOf(j, k), brand: j.kind === 'rep' ? j.brand : S.brand, cal: j.cal, br: q.br, w: q.w, d: q.d });
-  if (q.d && k !== 'dzebra') dirty(g); const a = new T.Group(); a.add(g); a.g = g; a.k = k; a.traverse(o => o.pid = k); return a;
+  if (q.d && k !== 'dzebra') dirty(g); if (!g.rows) bakeP(g, k); const a = new T.Group(); a.add(g); a.g = g; a.k = k; a.traverse(o => o.pid = k); return a;
 }
 const fr = k => P[k].h ? ob[P[k].h] : (c => c && !J.p[c].in ? ob[c] : W)(Object.keys(CARRY).find(c => CARRY[c].includes(k) && J.p[c]));
-function plate() { const j = J; if (W.pl) W.remove(W.pl); W.pl = BUILD[CAL[j.cal].pl]({ sku: j.ext.case, brand: j.kind === 'rep' ? j.brand : S.brand }); if (j.pd) dirty(W.pl); W.pl.traverse(o => o.pid = 'plate'); W.add(W.pl) }
+function plate() { const j = J; if (W.pl) W.remove(W.pl); W.pl = BUILD[CAL[j.cal].pl]({ sku: j.ext.case, brand: j.kind === 'rep' ? j.brand : S.brand }); if (j.pd) dirty(W.pl); bakeP(W.pl); W.pl.traverse(o => o.pid = 'plate'); W.add(W.pl) }
 function loadJob(j) {
   for (const k in ob) ob[k].parent && ob[k].parent.remove(ob[k]); for (const k in so) so[k].forEach(s => s.parent && s.parent.remove(s)); if (W.pl) W.remove(W.pl);
   ob = {}; so = {}; home = {}; tw = []; act = null; J = j; S.cur = j ? j.id : null; $('ins').hidden = true; if (!j) { refresh(); return }
@@ -299,7 +307,7 @@ function loadJob(j) {
   const row = (l, x0, x1, y, dy, sx) => { let x = x0, h = 0; for (const k of l) if (ob[k]) { const w = ob[k].sz.x + 2.6, t = ob[k].sz.y; if (Math.abs(x - x0) + w > Math.abs(x1 - x0) && x !== x0) { x = x0; y += dy * (h + 2.6); h = 0 } home[k] = [x + sx * w / 2, y + dy * t / 2]; x += sx * w; h = Math.max(h, t) } };
   const RL = list.filter(k => !EXT.includes(k)).sort((a, b) => ob[b].sz.y - ob[a].sz.y), LL = list.filter(k => EXT.includes(k) && k !== 'strap').sort((a, b) => ob[a].sz.y - ob[b].sz.y); if (port) { row(RL, -27, 29, -23, -1, 1); row(LL, -27, 29, 24, 1, 1); home.strap = [52, 30] } else { row(RL, 24, list.length > 30 ? 88 : 74, 39, -1, 1); row(LL, -24, -72, 39, -1, -1); home.strap = [-85, 0] }
   if (!mb && !port) spots(list);
-  for (const k of list) { const q = j.p[k], a = ob[k]; so[k] = q.sc.map(() => { const s = screwMesh(sco(j, k).k); s.traverse(o => { o.pid = k; o.isS = 1 }); return s }) }
+  for (const k of list) { const q = j.p[k], a = ob[k]; so[k] = q.sc.map(() => { const s = bake(screwMesh(sco(j, k).k)); s.traverse(o => { o.pid = k; o.isS = 1 }); return s }) }
   for (const k of list) j.p[k].in || toHome(k, 1); for (const k of list) { const a = ob[k]; if (j.p[k].in) { fr(k).add(a); a.position.set(0, 0, restZ(k)); a.quaternion.identity() } so[k].forEach((s, i) => putScrew(k, i)) }
   flipA = j.flip; W.rotation.y = flipA * PI; phases(); tilt(); refresh();
 }
@@ -602,6 +610,7 @@ function auto(force) {
 
 // ---------- 화면 갱신
 function refresh() {
+  wake();
   $('nm').textContent = S.brand + ' 시계방'; $('cash').textContent = won(S.cash); $('day').textContent = S.day + '일째'; $('rep').textContent = '평판 ' + S.rep;
   document.querySelectorAll('#bar nav button').forEach(b => { const on = b.dataset.v === view; b.setAttribute('aria-pressed', on); let i = b.querySelector('i'); const n = b.dataset.v === 'ord' ? S.orders.length : 0; if (n && !i) b.append(i = document.createElement('i')); if (i) n ? i.textContent = n : i.remove() });
   const w = !view; document.body.classList.toggle('wk', w); document.documentElement.style.setProperty('--bh', $('bar').offsetHeight + 'px'); $('mbr').hidden = !(w && mb && J); $('tk').hidden = $('tl').hidden = $('dk').hidden = !w; if (!w) $('lp').hidden = true; if (!w) { $('tg').hidden = true; $('ins').hidden = true; $('ga').hidden = true }
@@ -750,7 +759,7 @@ const PG = {
     <h3>어려운 작업</h3><div class="tabs">${Object.entries(TIP).map(([k, [n]]) => `<button data-tp="${k}">${n}</button>`).join('')}</div><h3>단축키</h3><p>WASD 이동, Shift+WASD 회전, Z/X 확대와 축소, R 제자리, 1~8 공구, Q/E 같은 종류 안에서 바꾸기, F 뒤집기, T 타임그래퍼, Space 필요한 공구 쥐기, G 시범</p>`);
   },
   etc() {
-    pg(`<h2>가게</h2><p class="q">문자판에는 여기서 정한 상호가 인쇄됩니다.</p><h3>상호</h3><div style="display:flex;gap:8px;max-width:420px"><input type="text" id="bn" maxlength="10" value="${esc(tr(S.brand))}" aria-label="상호"><button class="b p" data-bn style="flex:none">바꾸기</button></div><h3>언어</h3><div class="tabs" data-raw>${Object.entries(LANGS).map(([k, n]) => `<button data-lng="${k}" aria-pressed="${k === LNG}">${n}</button>`).join('')}</div><h3>화면</h3><p class="q">자동은 기기를 보고 고릅니다.</p><div class="tabs">${[['', '자동'], ['p', 'PC'], ['m', '폰']].map(([k, n]) => `<button data-ui="${k}" aria-pressed="${k === (S.ui || '')}">${n}</button>`).join('')}</div><h3>그래픽</h3><p class="q">접촉 그림자와 초점 흐림을 켭니다. 버벅이면 끄세요.</p><p style="margin-top:8px"><button class="b" data-gq>${S.gq !== 0 ? '고품질 끄기' : '고품질 켜기'}</button></p><h3>손님과 택배 장면</h3><p class="q">손님이 직접 걸어 들어오고 택배 상자를 손으로 뜯습니다. 끄면 목록으로만 처리합니다.</p><p style="margin-top:8px"><button class="b" data-vs>${S.vs ? "장면 끄기" : "장면 켜기"}</button></p><h3>소리</h3><button class="b" data-sn>${S.snd ? '소리 끄기' : '소리 켜기'}</button><h3>저장</h3><p class="q">진행은 이 브라우저에만 자동 저장됩니다. 다른 기기로 옮기려면 코드를 복사하세요.</p><div style="display:flex;gap:8px;max-width:620px;margin-top:8px;flex-wrap:wrap"><input type="text" id="sv" placeholder="저장 코드" aria-label="저장 코드" style="flex:1 1 220px"><button class="b" data-cp>복사하기</button><button class="b" data-ld>불러오기</button></div><h3>처음부터</h3><button class="b r" data-rs>모두 지우고 다시 시작</button>`);
+    pg(`<h2>가게</h2><p class="q">문자판에는 여기서 정한 상호가 인쇄됩니다.</p><h3>상호</h3><div style="display:flex;gap:8px;max-width:420px"><input type="text" id="bn" maxlength="10" value="${esc(tr(S.brand))}" aria-label="상호"><button class="b p" data-bn style="flex:none">바꾸기</button></div><h3>언어</h3><div class="tabs" data-raw>${Object.entries(LANGS).map(([k, n]) => `<button data-lng="${k}" aria-pressed="${k === LNG}">${n}</button>`).join('')}</div><h3>화면</h3><p class="q">자동은 기기를 보고 고릅니다.</p><div class="tabs">${[['', '자동'], ['p', 'PC'], ['m', '폰']].map(([k, n]) => `<button data-ui="${k}" aria-pressed="${k === (S.ui || '')}">${n}</button>`).join('')}</div><h3>그래픽</h3><p class="q">접촉 그림자와 초점 흐림을 켭니다. 버벅이면 끄세요.</p><p style="margin-top:8px"><button class="b" data-gq>${HQ() ? '고품질 끄기' : '고품질 켜기'}</button></p><h3>손님과 택배 장면</h3><p class="q">손님이 직접 걸어 들어오고 택배 상자를 손으로 뜯습니다. 끄면 목록으로만 처리합니다.</p><p style="margin-top:8px"><button class="b" data-vs>${S.vs ? "장면 끄기" : "장면 켜기"}</button></p><h3>소리</h3><button class="b" data-sn>${S.snd ? '소리 끄기' : '소리 켜기'}</button><h3>저장</h3><p class="q">진행은 이 브라우저에만 자동 저장됩니다. 다른 기기로 옮기려면 코드를 복사하세요.</p><div style="display:flex;gap:8px;max-width:620px;margin-top:8px;flex-wrap:wrap"><input type="text" id="sv" placeholder="저장 코드" aria-label="저장 코드" style="flex:1 1 220px"><button class="b" data-cp>복사하기</button><button class="b" data-ld>불러오기</button></div><h3>처음부터</h3><button class="b r" data-rs>모두 지우고 다시 시작</button>`);
   }
 };
 const nmE = e => e.dial ? SKU[e.dial].n.replace(' 문자판', '') + ({ auto: ' 오토매틱', qz: ' 쿼츠' }[e.cal] || ' 수동') : SKU[e.case].n.replace(' 케이스', ' 디지털'), value = w => Math.round((matCost(w.ext) * 1.1 + { man: 170000, auto: 270000, qz: 85000, lcd: 30000 }[w.ext.cal || 'man']) * (.55 + .6 * w.sc / 100) * (1 + S.rep / 160) * ((w.ext.dial || '').endsWith(S.trend) ? 1.22 : 1) / 1000) * 1000;
@@ -776,7 +785,7 @@ $('pg').onclick = e => {
   else if (d.mc) { mc = d.mc; re() } else if (d.tp) { const [n, l] = TIP[d.tp]; modal(`<h2>${n}</h2><ol class="how">${l.map(t => `<li>${t}</li>`).join('')}</ol><button class="b p" id="go">닫기</button>`); $('go').onclick = closeM } else if ('end' in d) endDay(); else if (d.cat) { cat = d.cat; re() } else if (d.buy) { buy(d.buy); re() } else if (d.now) { buy(d.now, 1); re() }
   else if (d.tool) { S.cash -= TOOLS[d.tool][1]; S.up[d.tool] = 1; snd.cash(); re() } else if ("ub" in d) unbox(); else if ("meet" in d) SHOP.visit({ guests: 1 }); else if ("vs" in d) { S.vs = S.vs ? 0 : 1; if (!S.vs) SHOP.flush(); re() } else if ("own" in d) builder(null);
   else if (d.pr) { const w = S.shelf.find(x => x.id === +d.pr); w.price = Math.max(0, Math.round(+$('pr' + w.id).value) || 0); toast('진열했습니다. 마감하면 손님이 봅니다'); re() }
-  else if ('bn' in d) { S.brand = $('bn').value.trim() || '골목'; if (J) loadJob(J); toast('상호를 바꿨습니다'); re() } else if ('sn' in d) { S.snd = 1 - S.snd; re() } else if ('ui' in d) { S.ui = d.ui; fit(); re() } else if ('gq' in d) { S.gq = S.gq === 0 ? 1 : 0; if (S.gq && PP) hq = 1; re() }
+  else if ('bn' in d) { S.brand = $('bn').value.trim() || '골목'; if (J) loadJob(J); toast('상호를 바꿨습니다'); re() } else if ('sn' in d) { S.snd = 1 - S.snd; re() } else if ('ui' in d) { S.ui = d.ui; fit(); re() } else if ('gq' in d) { S.gq = HQ() ? 0 : 2; fit(); re() }
   else if ('cp' in d) { const c = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $('sv').value = c; $('sv').select(); navigator.clipboard ? navigator.clipboard.writeText(c).then(() => toast('복사했습니다'), () => toast('코드를 직접 복사하세요')) : 0 }
   else if ('ld' in d) { try { const n = JSON.parse(decodeURIComponent(escape(atob($('sv').value.trim())))); if (!n.jobs || !n.inv) throw 0; S = Object.assign(fresh(), n); S.jobs.forEach(migrate); S.orders.forEach(o => o.job && migrate(o.job)); boot() } catch (x) { toast('코드가 올바르지 않습니다', 1) } }
   else if ('rs' in d) { if (b.ok) { S = fresh(); boot() } else { b.ok = 1; b.textContent = '한 번 더 누르면 지워집니다' } }
@@ -791,7 +800,7 @@ function endDay() {
 }
 
 // ---------- 매 프레임
-let bt = 0, amp = 0, lastN = -1, last = 0, fa = [], wake = 0;
+let bt = 0, amp = 0, lastN = -1, last = 0, fa = [];
 const AXZ = new T.Vector3(0, 0, 1);
 // LCD 화면 그리기
 const SEG = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
@@ -847,7 +856,7 @@ const LP = (() => {
   };
   L.draw = dt => {
     const a = L.at(), e = $('lp'); e.hidden = !a; if (!a) { L.on = 0; return } const k = L.on ? 1 - Math.exp(-dt * 12) : 1; L.on = 1; L.p.lerp(a[0], k); L.d += (a[1] / lpm - L.d) * k; if (e.lastChild.textContent !== a[2]) { e.lastChild.textContent = a[2]; e.lastChild.hidden = !a[2] }
-    { const z = Math.min(1100, Math.round(lpz * PR)); if (rt.width !== z) rt.setSize(z, z) } if (mb || nw) { const x = scrn(L.p)[0], M = document.body.classList.contains('ls') ? $('dk').getBoundingClientRect().left : innerWidth; if (!act || L.r === undefined) L.r = x < M * .47 ? 1 : x > M * .53 ? 0 : L.r; e.style.left = L.r ? M - lpz - 14 + 'px' : '' } else e.style.left = ''; const el = 1.2; c.position.set(L.p.x + Math.cos(C.az) * Math.cos(el) * L.d, L.p.y + Math.sin(C.az) * Math.cos(el) * L.d, L.p.z + Math.sin(el) * L.d); c.lookAt(L.p); const sa = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; HL.forEach(h => h.visible = false); const b = e.firstChild.getBoundingClientRect(), H = innerHeight; R.setRenderTarget(rt); R.render(sc, c); R.setRenderTarget(null); R.autoClear = false; R.setViewport(b.left, H - b.bottom, b.width, b.height); R.render(s, o); R.setViewport(0, 0, innerWidth, H); R.autoClear = true; R.shadowMap.autoUpdate = sa;
+    { const z = Math.min([1100, 1100, 800, 640, 520, 420][lv], Math.round(lpz * PR)); if (rt.width !== z) rt.setSize(z, z) } if (mb || nw) { const x = scrn(L.p)[0], M = document.body.classList.contains('ls') ? $('dk').getBoundingClientRect().left : innerWidth; if (!act || L.r === undefined) L.r = x < M * .47 ? 1 : x > M * .53 ? 0 : L.r; e.style.left = L.r ? M - lpz - 14 + 'px' : '' } else e.style.left = ''; const el = 1.2; c.position.set(L.p.x + Math.cos(C.az) * Math.cos(el) * L.d, L.p.y + Math.sin(C.az) * Math.cos(el) * L.d, L.p.z + Math.sin(el) * L.d); c.lookAt(L.p); const sa = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; HL.forEach(h => h.visible = false); const b = e.firstChild.getBoundingClientRect(), H = innerHeight; R.setRenderTarget(rt); R.render(sc, c); R.setRenderTarget(null); R.autoClear = false; R.setViewport(b.left, H - b.bottom, b.width, b.height); R.render(s, o); R.setViewport(0, 0, innerWidth, H); R.autoClear = true; R.shadowMap.autoUpdate = sa;
   }; return L;
 })();
 // 커서가 시계 위에 있는가
@@ -865,13 +874,19 @@ function hud(dt, now) {
   t.visible = true; if (tool === 'tw' || tool === 'pt') { const TW = TL[tool], g = act && act.ty === 'p' ? .012 : .04; TW.sq = (TW.sq || .04) + (g - (TW.sq || .04)) * Math.min(1, dt * 18); TW.children[0].arms.forEach(h => { h.rotation.y = h.sd * -TW.sq }) } if (tool === 'oi') TL.oi.children[0].drop.material.color.set(OILC[oilT]).convertSRGBToLinear(); { const k = clamp(C.d / 130, .2, 1); t.children[0].scale.set(k, k, Math.max(k, .62)) } t.position.copy(q); if (/^(hp|hr|mw)$/.test(tool) && act && act.ty === 's') t.position.z -= clamp(J.p[act.k].sc[act.i], 0, 1) * .4; if (tool === 'dr' || tool === 'op') { t.rotation.z = act && act.ty === 's' ? t.rotation.z - act.dir * dt * 9 : t.rotation.z } if (tool === 'bl') t.position.z += 4; cvs.style.cursor = 'none';
   if (lb.textContent && !touch && !(act && act.ty !== 'p')) { lb.hidden = false; lb.style.left = cx + 'px'; lb.style.top = cy + 'px' }
 }
+function setLv(n) { lv = n; try { sessionStorage.setItem('sigyebang_lv', n) } catch (e) { } PR = Math.min(PR0, LV[n][0]); hq = LV[n][1]; const z = lvS(n); for (const l of SUNS) if (l.shadow.mapSize.x !== z) { l.shadow.mapSize.set(z, z); if (l.shadow.map) { l.shadow.map.dispose(); l.shadow.map = null } } shN = 1; R.setPixelRatio(PR); fit(); fa = [] }
+// 45장마다 가운데 값을 본다. 세 단계를 내려도 그대로면 화질 탓이 아니므로 되돌리고 그만둔다
+const LQ = { m: 0, bad: 0, from: 0, end: 0 }; function pace(d) {
+  if (LQ.end || d > 250) return; fa.push(d); if (fa.length < 55 && (fa.length < 18 || fa.reduce((a, b) => a + b) < 1200)) return; const a = fa.slice(6).sort((x, y) => x - y), m = a[a.length >> 1]; fa = []; if (LQ.m) { LQ.bad = m > LQ.m * .93 ? LQ.bad + 1 : 0; if (!LQ.bad) LQ.from = lv; if (LQ.bad > 2) { LQ.end = 1; setLv(LQ.from); return } LQ.m = 0 }
+  if (m < 22) return; let n = Math.min(LV.length - 1, lv + (m > 60 ? 2 : 1)); while (n < LV.length && lvK(n) === lvK(lv)) n++; if (n >= LV.length) { LQ.end = 1; if (LQ.bad) setLv(LQ.from); return } if (!LQ.bad) LQ.from = lv; LQ.m = m; setLv(n);
+}
+let fr0 = 0, shA = 0; const ticks = () => J && amp > 1 && CAL[J.cal].ty === 'm'; const live = () => performance.now() < awake || act && act.ty || tw.length || pops.length || wnd || dtw || C.gz || J && flipA !== J.flip || kv.some(v => v);
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); fa.push(now - last); last = now; if (view || document.hidden) { tick(dt, now, 0); if (!document.hidden && SHOP.on) SHOP.draw(dt, now); return } tick(dt, now, 1);
-  if (fa.length > 90) { const a = fa.slice(20).sort((x, y) => x - y)[35]; fa = []; if (a > 30 && PR > 1.25) { PR = Math.max(1.25, PR - .4); R.setPixelRatio(PR); fit() } else if (a > 34 && hq) hq = 0; else if (a > 34 && PR > 1) { PR = 1; R.setPixelRatio(1); fit() } else if (a > 45 && !wake) { wake = 1; sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null } } }
+  requestAnimationFrame(frame); if (document.hidden) { last = now; return } const L = view ? SHOP.on : live() || ticks(); if (!L && now - last < 30) return; const d = now - last, dt = clamp(d / 1000, 0, .05); last = now; if (L && !fr0) pace(d); fr0 = L ? 0 : 1; if (view) { tick(dt, now, 0); if (SHOP.on) SHOP.draw(dt, now); return } tick(dt, now, 1);
 }
 function tick(dt, now, draw) {
   if (J) { twUp(dt); const f = J.flip; if (flipA !== f) { flipA += Math.sign(f - flipA) * Math.min(Math.abs(f - flipA), dt * 1.9); const e = flipA * flipA * (3 - 2 * flipA); W.rotation.y = e * PI; W.position.z = 7.4 + Math.sin(e * PI) * 16 } W.updateMatrixWorld(true); if (act && act.ty) hold(dt); if (J && wnd && CAL[J.cal].ty === 'm') winding(dt); run(dt, now); tgUp(dt) }
-  if (!draw) return; keyCam(dt, shf); camUp(dt); cam.updateMatrixWorld(); window.room && room(now); hud(dt, now); hq && S.gq !== 0 ? PP.draw(C.d - 2, now) : R.render(sc, cam); LP.draw(dt);
+  if (!draw) return; keyCam(dt, shf); camUp(dt); cam.updateMatrixWorld(); window.room && room(now); hud(dt, now); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = !!(shN || live() || ++shA % (ticks() ? 4 : 20) === 0); shN = 0; HQ() ? PP.draw(C.d - 2, now) : R.render(sc, cam); LP.draw(dt); R.shadowMap.autoUpdate = true;
 }
 function tutorial() {
   const j = blankJob('tut', { cal: 'man', dial: 'dial:bar:white', hand: 'hand:baton:steel', case: 'case:steel', strap: 'strap:brown' }, { base: 42, beat: 1.4 }); for (const k of ['barrel', 'mspring', 'arbor', 'lid', 'third', 'escape', 'fourth', 'bbridge', 'ratchet', 'crownw', 'click', 'center']) { j.p[k].in = 1; j.p[k].sc = j.p[k].sc.map(() => 1.1) }

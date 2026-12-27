@@ -1,7 +1,7 @@
 // 작업대를 둘러싼 가게. 벽, 벽시계, 진열 선반, 쇼윈도. 게임 규칙과는 상관없는 배경이다
 window.room = (() => {
-  const clocks = [], pend = [], walls = [], HD = getComputedStyle(document.documentElement).getPropertyValue('--hd') || 'serif';
-  const rnd = (s => () => (s = s * 16807 % 2147483647) / 2147483647)(11), srgb = c => { const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t };
+  let was = 0; const clocks = [], pend = [], walls = [], HD = getComputedStyle(document.documentElement).getPropertyValue('--hd') || 'serif';
+  const rnd = (s => () => (s = s * 16807 % 2147483647) / 2147483647)(11), half = c => { if (!LOW || c.width < 2048) return c; const h = document.createElement('canvas'); h.width = c.width >> 1; h.height = c.height >> 1; h.getContext('2d').drawImage(c, 0, 0, h.width, h.height); return h }, TX = new WeakMap(), srgb = c => { if (TX.has(c)) return TX.get(c); const t = new T.CanvasTexture(half(c)); t.encoding = T.sRGBEncoding; t.anisotropy = 4; TX.set(c, t); return t };
   const flat = (c, o) => new T.MeshBasicMaterial({ map: srgb(c), ...o });
   // 벽 쪽에는 해가 들지 않아 재질이 스스로 조금 밝다
   const mt = (c, o = {}, e = .3) => { const m = std({ color: c, roughness: .55, ...o }); m.emissive.copy(m.color).multiplyScalar(e); return m };
@@ -26,11 +26,11 @@ window.room = (() => {
   const F = [face(['#fffaf0', '#e6d9bd'], '#241a12', 0), face(['#fbf1d6', '#d9c08c'], '#2a1a0e', 1), face(['#f4f4ef', '#cfd2cd'], '#23262a', 2), face(['#29564a', '#12332a'], '#f0e2bd', 2), face(['#f3e2c0', '#cda56a'], '#3a2110', 0)];
   // off: 가게 시계는 지금 시각을 가리킨다. 숫자를 주면 그 시각에 멈춘 시계
   const dial = (r, f, stop, z = 0) => {
-    const g = new T.Group(), H = new T.Group(), N = new T.Group(), k = mesh(new T.CircleGeometry(r, 48), F[f]), bar = (l, w, m) => box(w, l, .3, m, 0, l * .5 - l * .14, 0), a = f === 3 ? brs : hnd; g.add(k, H, N); H.add(bar(r * .62, r * .085, a)); N.add(bar(r * .92, r * .055, a)); H.position.z = .5; N.position.z = .9; const c = { H, N, stop }; if (r > 9) { c.S = new T.Group(); c.S.add(bar(r * 1, r * .022, sec)); c.S.position.z = 1.3; g.add(c.S) } g.add(disc(r * .06, .8, a, 0, 0, 1.3, 16)); clocks.push(c); g.position.z = z; return g;
+    const g = new T.Group(), H = new T.Group(), N = new T.Group(), k = mesh(new T.CircleGeometry(r, 48), F[f]), bar = (l, w, m) => box(w, l, .3, m, 0, l * .5 - l * .14, 0), a = f === 3 ? brs : hnd; g.add(k, H, N); H.add(bar(r * .62, r * .085, a)); N.add(bar(r * .92, r * .055, a)); H.position.z = .5; N.position.z = .9; const c = { H, N, stop }; if (r > 9) { c.S = new T.Group(); c.S.add(bar(r * 1, r * .022, sec)); c.S.position.z = 1.3; g.add(c.S) } g.add(disc(r * .06, .8, a, 0, 0, 1.3, 16)); for (const k of [c.H, c.N, c.S]) if (k) k.userData.dyn = 1; clocks.push(c); g.position.z = z; return g;
   };
   const round = (r, m, f, stop) => { const g = new T.Group(); g.add(disc(r * 1.12, 4, m, 0, 0, 2), ring(r * 1.08, r * .1, m, 4), ring(r * .99, r * .025, brs, 4.6), dial(r, f, stop, 4.2)); return g };
   const octa = (r, m, f) => { const g = new T.Group(), b = disc(r * 1.42, 5, m, 0, 0, 2.5, 8); b.rotation.z = PI / 8; g.add(b, ring(r * 1.05, r * .07, brs, 5), dial(r, f, undefined, 5.2), box(r * 1.1, r * 1.1, 4.4, m, 0, -r * 1.55, 2.2), box(r * .7, r * .6, .6, blk, 0, -r * 1.62, 4.5)); bob(g, r * .24, -r * 1.35, r * .55, 5.2); return g };
-  function bob(g, r, y, l, z) { const p = new T.Group(); p.add(box(.7, l, .4, brs, 0, -l / 2, 0), disc(r, 1, brs, 0, -l, .3, 28)); q(p, 0, y, z); g.add(p); pend.push([p, rnd() * 6, Math.sqrt(30 / l)]) }
+  function bob(g, r, y, l, z) { const p = new T.Group(); p.add(box(.7, l, .4, brs, 0, -l / 2, 0), disc(r, 1, brs, 0, -l, .3, 28)); q(p, 0, y, z); g.add(p); p.userData.dyn = 1; pend.push([p, rnd() * 6, Math.sqrt(30 / l)]) }
   const long = (w, h, m, f) => { const g = new T.Group(); g.add(box(w, h, 8, m, 0, 0, 4), box(w * 1.22, 3, 11, m, 0, h / 2 + 1, 5.5), box(w * .9, 4, 9, m, 0, h / 2 + 4, 4.5), box(w * 1.22, 3, 11, m, 0, -h / 2 - 1, 5.5), box(w * .66, h * .45, .6, blk, 0, -h * .2, 8.1), ring(w * .41, .9, brs, 8.4), dial(w * .39, f, undefined, 8.6)); g.children[5].position.y = g.children[6].position.y = h * .26; bob(g, w * .15, h * .02, h * .33, 9); return g };
   const cuckoo = () => { const g = new T.Group(), s = new T.Shape([[-15, -13], [15, -13], [15, 8], [0, 22], [-15, 8]].map(p => new T.Vector2(...p))); g.add(uvk(ext(s, 9, .3, wdM, 0))); for (const d of [-1, 1]) { const b = box(27, 2.4, 14, wdD, d * 9.2, 16.2, 6); b.rotation.z = d * -.75; g.add(b); g.add(box(.35, 26, .35, brs, d * 5, -26, 5), disc(1.9, 7, brs, 0, 0, 0, 14)); const c = g.children[g.children.length - 1]; c.rotation.x = PI / 2; c.position.set(d * 5, -40 + d * 3, 5) } g.add(box(6, 6, .6, grn, 0, 11, 9.5), dial(8, 1, undefined, 10)); g.children[g.children.length - 1].position.y = -2; bob(g, 2.6, -13, 14, 3); return g };
   // 세워 두는 시계. 바닥이 y 0
@@ -41,7 +41,7 @@ window.room = (() => {
 
   // ---------- 그림으로 그리는 것들
   const grain = (g, w, h, n, a) => { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '20,9,3' : '190,125,70'},${rnd() * a})`; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 30 + rnd() * 160) } };
-  const paper = (lit) => cv(2048, 1280, (g, w, h) => { // 가로가 벽 너비, 아래 끝이 작업대 높이
+  const PAP = {}, paper = (lit) => PAP[lit] = PAP[lit] || cv(2048, 1280, (g, w, h) => { // 가로가 벽 너비, 아래 끝이 작업대 높이
     g.fillStyle = '#48675b'; g.fillRect(0, 0, w, h); const S = 64; for (let x = 0; x < w; x += S) { g.fillStyle = 'rgba(20,40,34,.22)'; g.fillRect(x, 0, S / 2, h); g.fillStyle = 'rgba(222,196,130,.34)'; g.fillRect(x, 0, 1.5, h); g.fillRect(x + S / 2, 0, 1.5, h) }
     const lf = (x, y, r, k) => { g.save(); g.translate(x, y); g.rotate(r); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(5 * k, -7 * k, 0, -15 * k); g.quadraticCurveTo(-5 * k, -7 * k, 0, 0); g.fill(); g.restore() }; for (let x = 0; x < w / S; x++) for (let y = 0; y < 16; y++) { const X = x * S + S * .75, Y = y * 84 + x % 2 * 42; g.fillStyle = 'rgba(228,204,142,.36)'; for (const a of [-1.05, 0, 1.05]) lf(X, Y, a, 1); for (const a of [-2.3, 2.3]) lf(X, Y + 3, a, .7); g.beginPath(); g.arc(X, Y + 3, 2.2, 0, TAU); g.fill() }
     const H = 184, y0 = h - H; g.save(); g.beginPath(); g.rect(0, y0, w, H); g.clip(); g.translate(0, y0); wood(g, w, H, [88, 50, 29], .7); const P = 128; for (let x = 0; x < w; x += P) { g.fillStyle = 'rgba(0,0,0,.38)'; g.fillRect(x, 0, 2.5, H); g.fillStyle = 'rgba(255,205,150,.13)'; g.fillRect(x + 2.5, 0, 2, H); const a = x + 22, b = 44, c = P - 42, d = H - 66; g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(a, b, c, d); g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.moveTo(a, b + d); g.lineTo(a, b); g.lineTo(a + c, b); g.stroke(); g.strokeStyle = 'rgba(255,205,150,.2)'; g.beginPath(); g.moveTo(a + c, b); g.lineTo(a + c, b + d); g.lineTo(a, b + d); g.stroke() } g.restore();
@@ -94,7 +94,14 @@ window.room = (() => {
   FR.add(pic(760, 460, alley, 0, 60, -26), box(700, 60, 5, wdD, 0, 235, 0), box(700, 130, 5, wdD, 0, -100, 0)); for (const x of [-330, -110, 110, 200, 330]) FR.add(box(x === 110 || x === 200 ? 7 : 11, 260, 7, wdM, x, 90, 0)); FR.add(box(700, 5, 8, wdM, 0, 150, 0), box(440, 5, 30, wdM, -110, -33, 10));
   put(FR, mantel(wdM, 1), -270, -30, 8, PI); put(FR, bell(red, 0), -190, -30, 8, PI); put(FR, mantel(wdD, 4), -40, -30, 8, PI); put(FR, bell(grn, 2), 40, -30, 8, PI);
   const fl = mesh(new T.PlaneGeometry(900, 260), mt(0x3a2415), 0, -400, -150); sc.add(far(fl));
-  walls.forEach(w => far(w[0]));
+  walls.forEach(w => bake(far(w[0])));
+
+  // 벽시계 바늘을 재질별로 한 번에 그린다
+  const MX = new T.Matrix4(), HI = [], one = new T.BoxGeometry(1, 1, 1), hands = root => {
+    root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), by = new Map(); for (const c of clocks) { let p = c.H, ok = 0; while (p) { if (p === root) ok = 1; p = p.parent } if (!ok || c.in) continue; c.in = 1; for (const k of [c.H, c.N, c.S]) if (k) for (const m of [...k.children]) { m.updateMatrix(); const b = m.geometry.parameters, e = { k, a: inv.clone().multiply(k.parent.matrixWorld), b: m.matrix.clone().multiply(new T.Matrix4().makeScale(b.width, b.height, b.depth)) }; by.has(m.material) ? by.get(m.material).push(e) : by.set(m.material, [e]); k.remove(m) } }
+    for (const [m, l] of by) { const i = new T.InstancedMesh(one, m.clone(), l.length); i.frustumCulled = false; root.add(i); HI.push([i, l]) } was = 0;
+  };
+  walls.forEach(w => hands(w[0]));
 
   // ---------- 작업대 위 소품. 매트 밖에만 둔다
   const D = new T.Group(); sc.add(D); D.position.z = -2.6;
@@ -105,14 +112,16 @@ window.room = (() => {
   { const t = new T.Group(), s = new T.Shape(circ(19, 56)); s.holes.push(new T.Path(circ(17.4, 56))); t.add(disc(19, 1.2, wdD, 0, 0, .6, 56), ext(s, 3.4, .3, wdM, 0)); for (let i = 0; i < 11; i++) { const a = i * 2.4, r = 3.9 * Math.sqrt(i), w = wheelC(18 + i * 2, .15, 8, .4, 1.5 + i % 3 * .5); w.position.set(Math.cos(a) * r, Math.sin(a) * r, 0); w.scale.set(1.25, 1.25, 1); t.add(w) } at(t, 146, -56) }
   { const g = new T.Group(); g.add(disc(9, 13, crm, 0, 0, 6.5, 48), disc(7.9, .3, mt(0x2a1408, { roughness: .1 }, .1), 0, 0, 12.95, 40), disc(13, 1, crm, 0, 0, .5, 48)); const h = ring(4.4, 1.1, crm, 0); h.rotation.x = PI / 2; h.position.set(10.4, 0, 6.6); g.add(h); at(g, -148, -72, 2.4) }
 
+  hands(D); D.children.forEach(o => o.isInstancedMesh || bake(o));
   sc.background = new T.Color(0x20150d); sc.fog = new T.Fog(0x20150d, 480, 1200);
   // ---------- 움직임: 바늘은 1초마다, 추는 매 화면
-  let was = 0; const still = matchMedia("(prefers-reduced-motion: reduce)"); document.fonts && document.fonts.ready.then(() => { sName = null });
+  const still = matchMedia("(prefers-reduced-motion: reduce)"); document.fonts && document.fonts.ready.then(() => { sName = null });
   const tick = now => {
     for (const [o, x, y, nx, ny] of walls) o.visible = (cam.position.x - x) * nx + (cam.position.y - y) * ny > 4;
     if (!still.matches) for (const p of pend) p[0].rotation.z = Math.sin(now / 1000 * PI * p[2] + p[1]) * .2;
     const s = Date.now() / 1000 | 0; if (s === was) return; was = s; const n = S.brand + (/시계|워치|방$/.test(S.brand) ? '' : ' 시계방'); if (n !== sName) sign(n);
     const d = new Date(), t = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; for (const c of clocks) { const h = c.stop === undefined ? t : c.stop; c.H.rotation.z = -h / 12 * TAU; c.N.rotation.z = -h * TAU; if (c.S) c.S.rotation.z = c.stop === undefined ? -d.getSeconds() / 60 * TAU : -1 }
+    for (const [i, l] of HI) { l.forEach((e, n) => { e.k.updateMatrix(); i.setMatrixAt(n, MX.multiplyMatrices(e.a, e.k.matrix).multiply(e.b)) }); i.instanceMatrix.needsUpdate = true }
   };
-  tick.kit = { flat, wood, paper, drawers, alley, signT, mantel, bell, jar, round, octa, long, cuckoo, wdD, wdM, wdL, brs, stl, crm, red, grn, blu }; return tick;
+  tick.kit = { half, hands, flat, wood, paper, drawers, alley, signT, mantel, bell, jar, round, octa, long, cuckoo, wdD, wdM, wdL, brs, stl, crm, red, grn, blu }; return tick;
 })();
