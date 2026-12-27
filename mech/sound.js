@@ -8,12 +8,10 @@ const SN = (() => {
   o.wake = go;
   // 쇳덩이가 맞물리는 소리. w가 클수록 무겁다
   o.clunk = (w = .4) => { if (!go()) return; const f = 190 - 130 * w; tone(f, .22 + w * .5, .5, { to: f * .5 }); noise(.05 + .05 * w, .55, 2400 - 1500 * w, { q: .8 }); [2.76, 5.4, 8.93, 13.3].forEach((k, i) => tone(f * k * 1.7, (.5 + w * .9) / (i + 1), .075 / (i + 1))); if (w > .6) noise(.9, .22, 160, { type: 'lowpass' }) };
-  // 끼우기: 걸침, 이끝 스침, 골에 걸림, 마디, 물림(n은 연달아 끼운 수)
+  // 끼우기: 닿음, 자리 찾음, 딸깍
   o.tap = (w = .4) => { if (!go()) return; noise(.03, .3, 1900 - 900 * w); tone(330 - 160 * w, .1, .22, { to: 150 }) };
-  o.slip = p => { if (!go()) return; noise(.012, .2, 3600 + p * 1600, { q: 2 }); tone(1900 + p * 600, .02, .06) };
   o.grip = w => { if (!go()) return; noise(.025, .5, 2600 - 1000 * w); tone(420 - 200 * w, .11, .38, { to: 140 }); tone(1660, .09, .05) };
-  o.notch = (k, w) => { if (!go()) return; noise(.035, .34, 1300 + 1500 * k - 500 * w, { q: 1.6 }); tone(135 + 150 * k - 50 * w, .08, .34, { to: 80 }); tone(1100 + 900 * k, .035, .05) };
-  o.fit = (w = .4, n = 0) => { if (!go()) return; const k = 2 ** ([0, 2, 4, 7, 9, 12][Math.min(5, n)] / 12) * (1.15 - .5 * w), a = .045; noise(.015, .5, 4600, { q: .8 }); noise(.03, .8, 2700 - 1300 * w, { q: .7, at: a }); noise(.09, .45, 520, { q: .8, at: a }); tone(210 - 110 * w, .16 + .3 * w, .65, { to: 62, at: a }); [1046, 1568, 2637, 3951].forEach((f, i) => tone(f * k, .5 - i * .09, .1 / (i + 1), { at: a })) };
+  o.fit = (w = .4) => { if (!go()) return; noise(.012, .75, 4800 - 1400 * w, { q: .9 }); tone(2900 - 900 * w, .03, .12); const a = .032; noise(.022, 1, 2900 - 1300 * w, { q: .7, at: a }); noise(.05, .45, 620, { q: .8, at: a }); tone(230 - 110 * w, .1 + .2 * w, .6, { to: 70, at: a }); [2093, 3322].forEach((f, i) => tone(f * (1.15 - .4 * w), .13, .06 / (i + 1), { at: a })) };
   o.tick = (f = 1800) => { if (!go()) return; tone(f, .05, .09, { type: 'triangle' }); noise(.02, .12, f * 2) };
   o.lock = () => { if (!go()) return; noise(.03, .5, 3200); tone(1240, .28, .14); tone(1866, .2, .07); tone(150, .14, .4, { to: 80 }) };
   o.hit = p => { if (!go()) return; noise(.035, .28, 900 + p * 2600, { q: 2 }); tone(120 + p * 130, .05, .2, { type: 'square', to: 90 }) };
