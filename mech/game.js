@@ -194,10 +194,13 @@ const pup = e => { pts.delete(e.pointerId); if (pts.size < 2) pin2 = 0; orb = fa
 cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * .0011)) }, { passive: false });
 addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (e.target.type !== 'range') { CG.a += e.key === 'ArrowLeft' ? .12 : -.12; if (free) CG.a = clamp(CG.a, F - (mach ? .75 : 1.25), F + (mach ? .75 : 1.25)) } } else if (e.key === ' ' && act && act.key && !e.repeat && e.target.tagName !== 'BUTTON') { e.preventDefault(); act.key(1) } }); addEventListener('keyup', e => { if (e.key === ' ' && act && act.key) act.key(0) });
 
-let q0 = touch ? .9 : 1.25; function fit() { W = innerWidth; H = innerHeight; const d = devicePixelRatio || 1; PR = Math.min(2, d * q0); while (W * PR * H * PR > 4.6e6) PR *= .93; const a = W * PR | 0, b = H * PR | 0; R.setSize(a, b, false); PP.size(a, b); cam.aspect = W / H; hud.width = W * Math.min(2, d); hud.height = H * Math.min(2, d); hx.setTransform(Math.min(2, d), 0, 0, Math.min(2, d), 0, 0) } addEventListener('resize', () => { fit(); const s = STEPS[S.i]; if (s && !cine && viewOf(s)) look(viewOf(s)); if (free) look(FV()); if (BN.z >= 0) { BN.it.forEach(i => i.home = null); layout(1) } else act && act.fit && act.fit() });
-if (touch) WA.on = 0, PP.hq = 0;
-let slow = 0, fc = 0, last = 0; const stat = [M, B].map(o => Object.values(o).filter(m => m.isMeshStandardMaterial)), LK = V(); let RPK = 0;
-function frame(ms) { requestAnimationFrame(frame); const raw = Math.min(.1, (ms - last) / 1000 || .016); last = ms; tickAll(Math.min(.05, raw), raw) }
+let q0 = 1.25; function fit() { W = innerWidth; H = innerHeight; const d = devicePixelRatio || 1; PR = Math.min(2, d * q0); while (W * PR * H * PR > 4.6e6) PR *= .93; const a = W * PR | 0, b = H * PR | 0; R.setSize(a, b, false); PP.size(a, b); cam.aspect = W / H; hud.width = W * Math.min(2, d); hud.height = H * Math.min(2, d); hx.setTransform(Math.min(2, d), 0, 0, Math.min(2, d), 0, 0) } addEventListener('resize', () => { fit(); const s = STEPS[S.i]; if (s && !cine && viewOf(s)) look(viewOf(s)); if (free) look(FV()); if (BN.z >= 0) { BN.it.forEach(i => i.home = null); layout(1) } else act && act.fit && act.fit() });
+// 화질 단계: 해상도 배수, 물 비침, 구석 그늘, 그림자 크기, 물 비침을 몇 장마다 그릴지
+const LVL = [[1.25, 1, 1, 2048, 1], [1, 1, 1, 2048, 2], [1, 0, 1, 1024, 2], [.9, 0, 0, 1024, 2], [.72, 0, 0, 1024, 2], [.55, 0, 0, 512, 2]], setLv = ([q, w, h, s, n]) => { q0 = q; WA.on = w; WA.nth = n; PP.hq = h; if (key.shadow.mapSize.x !== s) { key.shadow.mapSize.set(s, s); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null } } fit() }, TUNE = FAST.tune('mech_lv', LVL, touch ? FAST.weak ? 4 : 3 : FAST.weak ? 2 : 0, setLv);
+let awake = 0; for (const t of ['pointermove', 'pointerdown', 'pointerup', 'wheel', 'keydown', 'resize']) addEventListener(t, () => awake = performance.now() + 1500, { capture: true, passive: true });
+let fc = 0, last = 0; const stat = [M, B].map(o => Object.values(o).filter(m => m.isMeshStandardMaterial)), LK = V(); let RPK = 0;
+// 손을 떼고 가만히 있으면 초당 서른 장만 그린다
+function frame(ms) { requestAnimationFrame(frame); const d = ms - last, busy = cine || free || AN.length || pts.size || act && act.big || ms < awake; if (d > 0 && d < (busy ? 10 : 29)) return; const raw = clamp(d / 1000 || .016, 0, .1); last = ms; tickAll(Math.min(.05, raw), raw); busy ? TUNE.frame(d) : TUNE.reset() }
 // 불려 온 것의 몸과 얼굴
 function godBody(dt) {
   const M0 = mood, br = Math.sin(now * .55) * (.3 + M0.lv); CK.tick(dt, 1); HD.position.set(TC.x + Math.sin(now * .21) * .25 * M0.lv, TC.y + br * .22 - M0.ln * 2.6, TC.z + M0.ln * 8.5); HD.rotation.set(.62 * M0.ln + .015 * br, .05 * Math.sin(now * .17) * M0.lv, .025 * Math.sin(now * .13) * M0.lv);
@@ -209,7 +212,6 @@ function godFace(dt) {
 }
 function tickAll(dt, raw = dt) {
   now += dt; U.t.value = now; U.flow.value += dt * .5; if (!free) S.t += dt; const M0 = mood;
-  if (raw > .034 && raw < .099) slow += raw > .05 ? 2 : 1; else slow = Math.max(0, slow - .6); if (slow > 60 && now > 5) { slow = 0; if (WA.on) WA.on = 0; else if (PP.hq) PP.hq = 0; else if (q0 > .55) { q0 *= .8; fit() } }
   for (let i = AN.length; i--;) { const a = AN[i]; a.t += dt; const k = Math.min(1, a.t / a.d); a.f(k); if (k >= 1) { AN.splice(i, 1); a.e && a.e() } }
   for (const [a, b, k] of [['l', 'lx', 6], ['sp', 'spin', 1.2], ['lv', 'live', .7], ['rs', 'raise', .42], ['pt', 'part', 1.6], ['cu', 'curl', .8], ['ln', 'lean', .3], ['op', 'open', 1.1], ['gz', 'gaze', 2], ['rn', 'run', 3], ['hd', 'hand', .55], ['tl', 'tilt', .8]]) M0[a] = damp(M0[a], M0[b], k, dt);
   sc.fog.density = damp(sc.fog.density, fogG, .8, dt); U.dk.value = damp(U.dk.value, M0.dk, M0.dk ? 1.5 : 9, dt); MS.m.value = damp(MS.m.value, M0.m, 1.1, dt); MS.a.value = damp(MS.a.value, free || M0.gz > .5 ? .5 : 0, .7, dt); MS.rd.value = damp(MS.rd.value, M0.red, .8, dt); { const k = MS.rd.value; sc.fog.color.setRGB(lerp(.0392, .055, k), lerp(.102, .012, k), lerp(.094, .010, k)) } LGT.on.value = damp(LGT.on.value, M0.halo, 1.5, dt); LM.on.value = damp(LM.on.value, M0.vein * (1 + .5 * M0.pulse), 1.5, dt); CU.bm.value = damp(CU.bm.value, M0.beam, 1.4, dt); EU.ey.value = damp(EU.ey.value, EU.to || 0, 1.5, dt); LT.forEach(m => { if (m.to !== undefined) m.on.value = damp(m.on.value, m.to, 2, dt) });
@@ -222,5 +224,5 @@ function tickAll(dt, raw = dt) {
   R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = fc++ % 2 === 0; R.info.reset(); PP.draw(cine || free || act && act.big ? .8 : clamp(C.r * .045, .18, .8), stage);
   hx.clearRect(0, 0, W, H); if (act && act.hud && !cine && !document.body.classList.contains('photo')) act.hud(); if (tipT > 0 && (tipT -= dt) <= 0) $('say').className = '';
 }
-setInterval(() => S.stop || save(), 8000); fit(); restore(); sc.fog.density = FOGZ[zone()]; if (S.i >= STEPS.length) { S.i = STEPS.length; ending(); Object.assign(mood, { l: .5, lv: .8, ln: .25, op: 1, gz: 1, sp: 1 }); U.dk.value = 1.1; mood.hd = mood.tl = 1; mood.cu = .75; mood.rs = .5; EYES.forEach(e => e.op = 1); sc.fog.density = .0072 } else begin(true);
+S.n = STEPS.length; setInterval(() => S.stop || save(), 8000); setLv(LVL[TUNE.lv]); restore(); sc.fog.density = FOGZ[zone()]; if (S.i >= STEPS.length) { S.i = STEPS.length; ending(); Object.assign(mood, { l: .5, lv: .8, ln: .25, op: 1, gz: 1, sp: 1 }); U.dk.value = 1.1; mood.hd = mood.tl = 1; mood.cu = .75; mood.rs = .5; EYES.forEach(e => e.op = 1); sc.fog.density = .0072 } else begin(true);
 requestAnimationFrame(frame);

@@ -1,6 +1,6 @@
 // 괴물의 몸. 근육 덩어리를 부드럽게 이어 붙인 거리장에서 살갗을 뽑는다. 모든 뼈는 쉬는 자세에서 회전이 0이다
 const T = THREE, PI = Math.PI, TAU = PI * 2, V = (x, y, z) => new T.Vector3(x, y, z), Q = (x = 0, y = 0, z = 0, w = 1) => new T.Quaternion(x, y, z, w);
-const LOW = matchMedia('(pointer:coarse)').matches || innerWidth < 700;
+const LOW = FAST.phone || FAST.weak || innerWidth < 700;
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, sst = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t) }, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const HY = .08;
 // 뼈. j 관절 자리, e 끝, p 부모, c 충돌 캡슐, lo/hi 관절이 꺾이는 한계(부모 기준 회전벡터), m 무게

@@ -20,7 +20,7 @@ h1{font:600 clamp(40px,7vw,68px)/1.1 Hahmlet,serif;margin:0}
 header p{margin:8px 0 0;color:var(--mut)}
 #list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:36px 28px;padding-bottom:72px}
 a{color:inherit;text-decoration:none;display:block;border-bottom:3px solid var(--line);padding-bottom:16px}
-img{display:block;width:100%;aspect-ratio:16/9;max-height:56vh;object-fit:cover}
+img{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:56vh;object-fit:cover}
 h2{font:600 28px/1.2 Hahmlet,serif;margin:16px 0 4px}
 a p{margin:0;max-width:60ch}
 small{display:block;font-size:15px;color:var(--mut);margin-top:6px}
@@ -34,11 +34,16 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:6px}
 <script>
 const GAMES = [
   ['watch', '시계방', '시계를 고치고 만들어 파는 시계방', 'PC와 폰, 저장됨'],
+  ['orgel', '오르골', '종이에 구멍을 뚫고 손잡이를 돌려 듣는 오르골', 'PC와 폰, 저장됨'],
   ['library', '열람실', '책을 꺼내 한 장씩 넘겨 읽는 도서관', 'PC와 폰, 읽던 쪽 저장됨'],
   ['mech', '조립', '기계를 조립하는 게임', 'PC와 폰, 저장됨'],
   ['torment', '실험', '죽지 않는 괴물을 마음껏 부수는 게임', 'PC와 폰, 잔인한 표현']
 ];
-list.innerHTML = GAMES.map(([d, n, t, m]) => `<a href="${d}/"><img src="${d}/thumb.jpg?3" alt=""><h2>${n}</h2><p>${t}</p><small>${m}</small></a>`).join('');
+// 하던 곳이 있으면 작은 글씨로 알려 준다
+const got = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { } }, esc = s => String(s).replace(/[&<]/g, c => c === '&' ? '&amp;' : '&lt;');
+const AT = { watch: () => { const s = got('sigyebang1'); return s && s.day > 1 && s.day + '일째 영업 중' }, library: () => { const l = got('library.last'); return l && l.p > 1 && `${esc(l.t)} ${l.p}쪽까지 읽음` }, mech: () => { const s = got('mech.7'); return s && s.i > 0 && (s.i >= (s.n || 1e9) ? '다 조립함' : s.n && Math.floor(s.i / s.n * 100) + '% 조립함') }, orgel: () => { const s = got('orgel.1'); return s && s.list && s.list.length && `만든 악보 ${s.list.length}장` } };
+const at = d => { try { return AT[d] && AT[d]() || '' } catch (e) { return '' } };
+list.innerHTML = GAMES.map(([d, n, t, m]) => `<a href="${d}/"><img src="${d}/thumb.jpg?3" alt="" loading="lazy" decoding="async" width="1280" height="720"><h2>${n}</h2><p>${t}</p><small>${at(d) ? `<b>${at(d)}</b>` : m}</small></a>`).join('');
 </script>
 </body>
 </html>

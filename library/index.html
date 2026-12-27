@@ -17,7 +17,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 /* 서가 */
 #room{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--steel2);transition:transform .9s cubic-bezier(.3,.7,.2,1)}
 #sign{flex:none;height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 max(20px,env(safe-area-inset-left));background:var(--steel);border-bottom:3px solid var(--dark);color:#fff}
-#sign h1{font:700 28px/1 var(--hd);margin:0}#sign a{color:#fff;text-underline-offset:5px;padding:10px 0}
+#sign h1{font:700 28px/1 var(--hd);margin:0}#cont{margin-left:auto;padding:10px 4px;min-height:44px;color:#fff;text-decoration:underline;text-underline-offset:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sign h1,#sign a{flex:none}#sign a{color:#fff;text-underline-offset:5px;padding:10px 0}
 #rows{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-wrap:wrap;align-content:safe space-evenly;gap:0 14px;padding:0 14px 30px;background:linear-gradient(90deg,#4d5953,#5d6a63 50%,#4d5953)}
 .bay{flex:var(--n) 1 auto;min-width:min(100%,var(--m));margin:0;padding:0}
 .bay h2{margin:0;height:46px;display:flex;align-items:center;gap:9px;font:700 18px/1 var(--hd);color:#fff}.bay h2 span{font:400 14px/1 var(--ui);color:#dbe3de}
@@ -97,13 +97,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 </style>
 </head>
 <body>
-<main id="room"><div id="sign"><h1>열람실</h1><a href="../">홈</a></div><div id="rows"></div><div id="tag" hidden></div></main>
+<main id="room"><div id="sign"><h1>열람실</h1><button id="cont" hidden></button><a href="../">홈</a></div><div id="rows"></div><div id="tag" hidden></div></main>
 <div id="desk"></div>
 <section id="read" aria-label="책 읽기">
 <div id="book"><div id="block"><div id="el"></div><div id="er"></div></div><div id="stage"></div></div>
 <div id="ctl"><a href="../">홈</a><button id="bclose">꽂아 두기</button><button id="btoc">차례</button><button id="bprev" aria-label="이전 장">◀</button><span id="num"></span><button id="bnext" aria-label="다음 장">▶</button><button id="bsnd" aria-pressed="true">소리 켬</button></div>
 </section>
 <div id="veil" hidden></div><nav id="toc" hidden></nav><div id="msg" role="status" hidden></div>
+<script src="../fast.js?v=1"></script>
 <script>
 const $ = i => document.getElementById(i), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // 칸: [이름, 덧붙임, 책등 색들, 글자색, 줄무늬색, 책들]. 책: [파일, 제목, 지은이, 발표한 해, 쪽 수]
@@ -124,7 +125,9 @@ const BAYS = [
 const BOOKS = {}; BAYS.forEach(([bay, , C, t, k, L]) => L.forEach(([id, n, a, y, p], i) => BOOKS[id] = { id, t: n, a, y, own: !a, src: `books/${id}.txt`, call: a ? [a, y + '년'] : ['813.7', '칠48'], c: C[i % C.length], tc: t, k, w: a ? .13 + Math.min(.1, p / 3800) : .16, h: a ? .86 + (id.charCodeAt(1) * 7 + id.length * 5) % 13 / 100 : 1 }));
 let BOOK = BOOKS.chilbun, mem = {};
 const get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { } }, set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } };
-const save = () => set('library.' + BOOK.id, mem);
+const save = () => { set('library.' + BOOK.id, mem); set('library.last', { id: BOOK.id, t: BOOK.t, p: mem.p, n: N }) };
+// 마지막에 읽던 책을 바로 펴는 단추
+const cont = () => { const l = get('library.last'), b = $('cont'); b.hidden = !(l && BOOKS[l.id] && l.p > 1); if (!b.hidden) { b.textContent = l.t + ' 이어 읽기'; b.onclick = () => { const e = $('rows').querySelector(`[data-b="${l.id}"]`); e.scrollIntoView({ block: 'center', inline: 'center' }); e.click() } } };
 
 // ---------- 책 겉모습
 const wedge = (() => { const p = m => { const a = m / 60 * 2 * Math.PI; return [50 + 43 * Math.sin(a), 50 - 43 * Math.cos(a)] }, [x, y] = p(53);
@@ -209,7 +212,7 @@ function go(p) { pos = Math.max(1, Math.min(N, p)); mem.p = pos; save(); render(
 
 // ---------- 종이 넘김. 한 장을 세로 띠로 나눠 둥글게 휘고, 잡은 끝이 커서를 따라오게 한다. t 0은 오른쪽, 1은 왼쪽에 누운 상태
 let fl = null, raf = 0;
-const NS = 18, BEND = 1.75, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const NS = FAST.weak ? 10 : FAST.phone ? 14 : 18, BEND = 1.75, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const ang = (t, u, d) => Math.PI * t + d * BEND * Math.sin(Math.PI * t) * (u - .5);
 function tip(t, d, u = 1) { let x = 0, z = 0; for (let i = 0; i < NS * u; i++) { const a = ang(t, (i + .5) / NS, d); x += Math.cos(a) * W / NS; z += Math.sin(a) * W / NS } const D = H * 3.2; return x * D / (D - z) }
 function solve(x, d, u) { let a = 0, b = 1; for (let i = 0; i < 18; i++) { const m = (a + b) / 2; tip(m, d, u) > x ? a = m : b = m } return (a + b) / 2 }
@@ -302,7 +305,7 @@ async function closeBook() {
   if (busy || !opened) return; busy = true; opened = false; if (fl) { fl.ok = false; finish() } toc(false);
   $('read').classList.remove('ready'); $('room').inert = false; const { e, kf } = flyer(), sp = e.firstChild; sp.style.visibility = 'hidden'; half(true); rustle();
   await e.querySelector('.fc').animate([{ transform: `perspective(${H * 3}px) rotateY(-180deg)` }, { transform: `perspective(${H * 3}px) rotateY(0)` }], { duration: calm ? 1 : 700, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'both' }).finished;
-  $('read').classList.remove('on'); half(false); sp.style.visibility = ''; document.body.classList.remove('open');
+  $('read').classList.remove('on'); half(false); cont(); sp.style.visibility = ''; document.body.classList.remove('open');
   await e.animate(kf, { duration: calm ? 1 : 1000, fill: 'both', direction: 'reverse' }).finished;
   e.remove(); pull().style.visibility = ''; pull().classList.toggle('on', mem.p > 1); pull().focus({ preventScroll: true }); busy = false;
 }
@@ -324,7 +327,7 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); turn(1) } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); turn(-1) }
 });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (busy) return; shelves(); if (opened) pull().style.visibility = 'hidden'; if (opened) { if (fl) { fl.ok = false; finish() } dn = null; size(); render() } }, 120) });
-sndUI(); shelves();
+sndUI(); shelves(); cont();
 </script>
 </body>
 </html>
