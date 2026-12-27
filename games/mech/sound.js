@@ -8,10 +8,11 @@ const SN = (() => {
   o.wake = go;
   // 쇳덩이가 맞물리는 소리. w가 클수록 무겁다
   o.clunk = (w = .4) => { if (!go()) return; const f = 190 - 130 * w; tone(f, .22 + w * .5, .5, { to: f * .5 }); noise(.05 + .05 * w, .55, 2400 - 1500 * w, { q: .8 }); [2.76, 5.4, 8.93, 13.3].forEach((k, i) => tone(f * k * 1.7, (.5 + w * .9) / (i + 1), .075 / (i + 1))); if (w > .6) noise(.9, .22, 160, { type: 'lowpass' }) };
-  // 끼우기: 닿음, 자리 찾음, 딸깍
-  o.tap = (w = .4) => { if (!go()) return; noise(.03, .3, 1900 - 900 * w); tone(330 - 160 * w, .1, .22, { to: 150 }) };
-  o.grip = w => { if (!go()) return; noise(.025, .5, 2600 - 1000 * w); tone(420 - 200 * w, .11, .38, { to: 140 }); tone(1660, .09, .05) };
-  o.fit = (w = .4) => { if (!go()) return; noise(.012, .75, 4800 - 1400 * w, { q: .9 }); tone(2900 - 900 * w, .03, .12); const a = .032; noise(.022, 1, 2900 - 1300 * w, { q: .7, at: a }); noise(.05, .45, 620, { q: .8, at: a }); tone(230 - 110 * w, .1 + .2 * w, .6, { to: 70, at: a }); [2093, 3322].forEach((f, i) => tone(f * (1.15 - .4 * w), .13, .06 / (i + 1), { at: a })) };
+  // 시계방의 핀셋 소리 그대로: 집음, 닿음, 자리 찾음, 들어감
+  const nz = (d, v, f, q = 1) => { if (!go()) return; const n = ac.sampleRate * d | 0, b = ac.createBuffer(1, n, ac.sampleRate), a = b.getChannelData(0); for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; const s = ac.createBufferSource(), g = ac.createGain(), l = ac.createBiquadFilter(); l.type = 'bandpass'; l.frequency.value = f; l.Q.value = q; g.gain.value = v; s.buffer = b; s.connect(l).connect(g).connect(ac.destination); s.start() };
+  const tn = (f, d, v) => { if (!go()) return; const t = t0(), s = ac.createOscillator(), g = ac.createGain(); s.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(g).connect(ac.destination); s.start(t); s.stop(t + d) };
+  o.pick = () => nz(.03, .12, 3800, 3); o.touch = () => { nz(.02, .16, 3400, 5); tn(2300, .04, .012) }; o.find = () => { nz(.016, .22, 4600, 6); tn(3100, .05, .014) };
+  o.seat = s => { const f = Math.min(4000, Math.max(1500, 4200 - s * 90)); nz(.03, .42, f, 4); nz(.012, .3, f * 1.7, 6); tn(f * .5, .07, .03) };
   o.tick = (f = 1800) => { if (!go()) return; tone(f, .05, .09, { type: 'triangle' }); noise(.02, .12, f * 2) };
   o.lock = () => { if (!go()) return; noise(.03, .5, 3200); tone(1240, .28, .14); tone(1866, .2, .07); tone(150, .14, .4, { to: 80 }) };
   o.hit = p => { if (!go()) return; noise(.035, .28, 900 + p * 2600, { q: 2 }); tone(120 + p * 130, .05, .2, { type: 'square', to: 90 }) };

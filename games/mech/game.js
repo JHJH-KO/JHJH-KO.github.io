@@ -10,7 +10,7 @@ const C = { a: .5, e: .2, r: 9, y: 0 }, CG = { a: .8, e: .25, r: 12, y: 0 };
 const look = (c, snap) => { const f = W / H < 1 ? Math.min(1.75, 1.12 / (W / H)) : 1; let a = c[0]; while (a - CG.a > PI) a -= TAU; while (a - CG.a < -PI) a += TAU; CG.a = a; CG.e = c[1]; CG.r = Math.min(22.5, c[2] * f); CG.y = c[3]; CG.wide = c[2] * f > 22.5 ? Math.min(1.7, c[2] * f / 22.5) : 1; if (snap) Object.assign(C, CG) };
 function camera(dt) {
   for (const k of ['a', 'e', 'r', 'y']) C[k] = damp(C[k], CG[k], 3.6, dt); C.f = damp(C.f || 38, 38 * (CG.wide || 1), 3, dt); shake = damp(shake, 0, 7, dt);
-  const s = calm ? 0 : shake, y = Math.max(FY + .35, C.y + Math.sin(C.e) * C.r); cam.position.set(Math.cos(C.a) * Math.cos(C.e) * C.r + Math.sin(now * 61) * s, y + Math.sin(now * 53) * s, -Math.sin(C.a) * Math.cos(C.e) * C.r); cam.fov = C.f; cam.setViewOffset(W, H, 0, ui && act ? H * (W < H ? .075 : .055) : 0, W, H); cam.lookAt(0, C.y, 0); cam.updateMatrixWorld();
+  const s = calm ? 0 : shake, y = Math.max(FY + .35, C.y + Math.sin(C.e) * C.r); cam.position.set(Math.cos(C.a) * Math.cos(C.e) * C.r + Math.sin(now * 61) * s, y + Math.sin(now * 53) * s, -Math.sin(C.a) * Math.cos(C.e) * C.r); cam.fov = C.f; cam.setViewOffset(W, H, 0, ui ? H * (W < H ? .075 : .055) : 0, W, H); cam.lookAt(0, C.y, 0); cam.updateMatrixWorld();
 }
 const ray = new T.Raycaster(), pj = v => { const p = v.clone().project(cam); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H, p.z] };
 const onPlane = (x, y, n, p) => { ray.setFromCamera({ x: x / W * 2 - 1, y: 1 - y / H * 2 }, cam); return ray.ray.intersectPlane(new T.Plane().setFromNormalAndCoplanarPoint(n, p), V()) };
@@ -23,12 +23,8 @@ function unit(names, ghost) {
   const ct = bx.getCenter(V()), sz = bx.getSize(V()); g.children.forEach(c => c.position.sub(ct)); g.position.copy(ct); return { g, c: ct, s: sz, R: sz.length() / 2, names };
 }
 const dirW = n => P[n].dir.clone().transformDirection(P[n].g.parent.matrixWorld);
-const bolts = n => { const m = n.match(/^(claw|head|hinge)(\d)$/); return m ? [{ claw: 'cb', head: 'hb', hinge: 'fb' }[m[1]] + m[2]] : n === 'ringgear' ? n3('gb') : n === 'carrier' ? n3('pb') : [] }; // 부품과 함께 저절로 물리는 볼트
+const bolts = n => { const m = n.match(/^(claw|head|hinge|cyl)(\d)$/); return m ? [{ claw: 'cb', head: 'hb', hinge: 'fb', cyl: 'tap' }[m[1]] + m[2]] : n === 'ringgear' ? n3('gb') : n === 'carrier' ? n3('pb') : [] }; // 부품과 함께 저절로 물리는 볼트
 const inst = names => names.forEach(n => { P[n].on = P[n].g.visible = true; P[n].g.position.copy(P[n].base); bolts(n).forEach(b => P[b].on = P[b].g.visible = true); SEAM[n] && seam(n) });
-
-// ---------- 부품 그림
-const TS = new T.Scene(), TC = new T.PerspectiveCamera(26, 1, .1, 200); TS.environment = sc.environment; TS.background = new T.Color(.012, .013, .015); { const a = new T.DirectionalLight(0xfff0dd, 3.2), b = new T.DirectionalLight(0x9cc0ff, 1.8); a.position.set(-2, 4, 5); b.position.set(4, 1, -3); TS.add(a, b, new T.HemisphereLight(0x99aabb, 0x443322, .4)) }
-const jobs = []; function thumb(c, names) { jobs.push(() => { const u = unit(names); u.g.position.set(0, 0, 0); TS.add(u.g); const d = u.R / Math.sin(13 * PI / 180) * 1.02, n = V(.75, .5, .85).normalize(); if (/cyl|pis|head|claw|yoke|pipe|strut|rib|petal/.test(names[0])) { const a = Math.atan2(-u.c.z, u.c.x) + 1.1; n.set(Math.cos(a), .45, -Math.sin(a)).normalize() } TC.position.copy(n.multiplyScalar(d)); TC.lookAt(0, 0, 0); TC.near = d - u.R * 1.5; TC.far = d + u.R * 1.5; TC.aspect = cv.width / cv.height; TC.fov = 26; TC.updateProjectionMatrix(); TC.updateMatrixWorld(); const k = PP.hq; PP.hq = 0; PP.draw(.1, TS, TC); PP.hq = k; TS.remove(u.g); const s = cv.height, x = c.getContext('2d'); c.width = c.height = 200; x.drawImage(cv, (cv.width - s) / 2, 0, s, s, 0, 0, 200, 200) }) }
 
 // ---------- 불꽃과 김
 const FX = (() => {
@@ -47,72 +43,94 @@ const arc = new T.PointLight(0xbfd8ff, 0, 7, 1.6); sc.add(arc);
 let tipT = 0; const say = (s, bad) => { const e = $('say'); e.textContent = s; e.className = bad ? 'on bad' : 'on'; tipT = 2.4 };
 const zone = () => STEPS[Math.min(S.i, STEPS.length - 1)].z;
 function head() { const z = zone(), n = STEPS.filter(s => s.z === z), k = S.i - STEPS.indexOf(n[0]); $('zn').textContent = ZONE[z][0]; $('zi').innerHTML = ZONE.map((_, i) => `<i class="${i < z ? 'd' : i === z ? 'c' : ''}">${i === z ? `<b style="width:${k / n.length * 100}%"></b>` : ''}</i>`).join('') }
-function card() { const z = zone(); $('ct').textContent = ZONE[z][0]; $('cn').textContent = `${z + 1} / ${ZONE.length}`; $('cp').textContent = ZONE[z][1]; $('card').className = 'on'; clearTimeout(card.t); card.t = setTimeout(() => $('card').className = '', 5200) }
+function card() { const z = zone(); $('ct').textContent = ZONE[z][0]; $('cn').textContent = `${z + 1} / ${ZONE.length}`; $('cp').textContent = ZONE[z][1]; $('card').className = 'on'; clearTimeout(card.t); card.t = setTimeout(() => $('card').className = '', 2800) }
 function line(t, h) { $('task').textContent = t || ''; $('hint').textContent = h || ''; $('bar').hidden = !t }
+
+const buzz = v => { try { S.snd !== 0 && navigator.vibrate && navigator.vibrate(v) } catch (e) { } };
+// 끼우기는 하나뿐이다. 가까이 가면 끌려와 닿고, 자리를 찾아 내려앉아, 딸깍 물린다
+// ---------- 작업대. 시계방처럼 부품을 늘어놓고 직접 집는다
+// 구역마다 y 판 높이, r 가운데 구멍, top 기계 윗높이, c 시점
+const ZV = [{ y: -1.2, r: 1.2, top: 1, c: [.5, .66, 7, -.2] }, { y: .62, r: 2.1, top: 2.4, c: [.6, .74, 11, 1.1] }, { y: -2.75, r: 3.1, top: .6, c: [.6, .66, 14.5, -1.6] }, { y: -2.75, r: 3.1, top: .6, c: [.6, .62, 14.5, -1.2] }, { y: 1.65, r: 2.45, top: 5, c: [.6, .5, 15.5, 3] }, { y: FY + .03, r: 7, top: 1, c: [.7, .56, 22.5, -.8] }, { y: FY + .03, r: 7, top: 4, c: [.7, .46, 22.5, .4] }];
+const viewOf = s => { if (s.k !== 'place') return s.c; const c = [...ZV[s.z].c]; if (W < H && s.z > 4) c[3] -= 3.4; return c }, nameOf = (s, n) => s.name || (/^hose/.test(n) ? '호스' : NAME[n]);
+const matT = cnv(512, 512, (x, w) => { x.fillStyle = '#20503f'; x.fillRect(0, 0, w, w); for (let i = 0; i < 9000; i++) { x.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.025)' : 'rgba(0,0,0,.05)'; x.fillRect(Math.random() * w, Math.random() * w, 2, 2) } x.strokeStyle = 'rgba(170,220,195,.28)'; for (let i = 0; i <= 8; i++) { x.lineWidth = i % 4 ? 1 : 2.5; x.beginPath(); x.moveTo(i * 64, 0); x.lineTo(i * 64, w); x.moveTo(0, i * 64); x.lineTo(w, i * 64); x.stroke() } }); matT.wrapS = matT.wrapT = T.RepeatWrapping;
+const BN = { z: -1, it: [], m: null, clear() { this.it.forEach(i => sc.remove(i.g)); this.it = []; this.z = -1; if (this.m) { sc.remove(this.m); this.m = null } } };
+const IQ = new T.Quaternion(), UP = V(0, 1, 0), qA = (v, a) => new T.Quaternion().setFromAxisAngle(v, a);
+function laid(it) { // 눕힌 자세와 그때의 크기
+  const u = unit(it.slot.n), h = Math.hypot(u.c.x, u.c.z), az0 = h > .3 && !it.lift ? Math.atan2(-u.c.z, u.c.x) : 0, b = new T.Box3(), Z = ZV[BN.z]; let q = qA(UP, -az0); const f = () => { b.makeEmpty(); u.g.children.forEach(g => g.children.forEach(m => { m.updateMatrix(); b.union(b1.copy(m.geometry.boundingBox).applyMatrix4(new T.Matrix4().compose(u.g.position.clone().set(0, 0, 0), q, V(1, 1, 1)).multiply(new T.Matrix4().compose(g.position, g.quaternion, g.scale)).multiply(m.matrix))) })) }; f();
+  let s = b.getSize(V()); if (!it.lift && s.y > 1.5 * Math.max(s.x, s.z)) { q = qA(V(0, 0, 1), PI / 2).multiply(q); f(); s = b.getSize(V()) } if (s.z > s.x * 1.2) { q = qA(UP, PI / 2).multiply(q); f(); s = b.getSize(V()) }
+  const yaw = Z.c[0] + PI / 2, c = b.getCenter(V()); it.q = qA(UP, yaw).multiply(q); it.b = { w: s.x, d: s.z, h: s.y, c: V(c.x, b.min.y, c.z).applyQuaternion(qA(UP, yaw)) }; it.R = u.R;
+}
+function goalCam(f) { const o = { ...C }, k = shake; shake = 0; Object.assign(C, CG); C.f = 38 * (CG.wide || 1); camera(0); f(); Object.assign(C, o); shake = k; camera(0) }
+function layout(snap) { // 화면에서 비어 있는 자리를 찾아 놓는다. 지금 끼울 것부터
+  const Z = ZV[BN.z], todo = BN.it.filter(i => !i.home); if (!todo.length) return;
+  goalCam(() => {
+    const top = W < H ? 74 : 70, bot = H - (W < H ? 100 : 104), bx0 = [], e = Math.min(1.3, CG.e), pt = []; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < 32; i++) for (const y of [Z.y, Z.top]) { const p = pj(az(i / 32 * TAU, y === Z.y ? Z.r : Z.r * .8, y)); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]) }
+    const cx = W / 2, cy = (y0 + y1) / 2, foot = (p, i, s) => { const k = p.k, w = i.b.w * s * k / 2 + 6, d = i.b.d * s * k / 2 * Math.sin(e); return [p.x - w, p.y - d - i.b.h * s * k * Math.cos(e) - 5, p.x + w, p.y + d + 5] }, hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+    const tw = []; if (BN.z > 3) { const a = pj(V(0, Z.y, 0)), b = pj(V(0, 7.4, 0)), c = pj(V(0, 3, 0).add(V(-Math.sin(CG.a), 0, -Math.cos(CG.a)).multiplyScalar(2))), k = Math.abs(c[0] - W / 2); tw.push([W / 2 - k, b[1], W / 2 + k, a[1]]) } let nn = 0; const el = r => { const X = clamp(cx, r[0], r[2]), Y = clamp((y0 + y1) / 2, r[1], r[3]); return ((X - cx) / ((x1 - x0) / 2)) ** 2 + ((Y - cy) / ((y1 - y0) / 2)) ** 2 < 1 - Math.max(0, nn - 3) * .07 }, head = [W - 250, 0, W, 78];
+    const st = W < H ? 9 : 14; for (let x = 10; x < W; x += st) for (let y = top; y < bot; y += st) { const w = onPlane(x, y, UP, V(0, Z.y, 0)); if (!w || w.length() > 30) continue; const a = pj(w), b = pj(w.clone().add(V(-Math.sin(CG.a), 0, -Math.cos(CG.a)).multiplyScalar(.2))); pt.push({ x, y, w, k: Math.hypot(a[0] - b[0], a[1] - b[1]) * 5, o: Math.hypot((x - cx) * (W < H ? 1.6 : 1), (y - cy) * (W < H ? 1 : 1.5)) }) } pt.sort((a, b) => a.o - b.o);
+    const old = BN.it.filter(i => i.home && !i.gone).map(i => i.rect); let best = null; for (let mr = CG.r * (CG.wide || 1) * .125, n = 0; n < 11; n++, mr *= .86) { nn = n; const used = [...old, ...tw], r = []; let ok = 0; for (const i of todo) { const s = Math.min(1, mr / (Math.max(i.b.w, i.b.d) / 2), mr * 2.2 / i.b.h); for (const p of pt) { const f = foot(p, i, s); if (f[0] < 8 || f[2] > W - 8 || f[1] < top || f[3] > bot || el(f) || used.some(q => hit(f, q))) continue; used.push(f); r.push([i, p, s, f]); ok++; break } } const cur = todo.filter(i => i.i === S.i), all = cur.every(i => r.some(q => q[0] === i)); if (!best || all && !best.all || all === best.all && ok > best.ok) best = { r, ok, all }; if (ok === todo.length || all && n > 5) break }
+    for (const [i, p, s, f] of best.r) { i.s = s; i.rect = f; i.home = p.w.clone().sub(i.b.c.clone().multiplyScalar(s)); i.g.visible = true; if (snap || !i.on) rest(i); i.on = 1 }
+  });
+}
+const rest = i => { i.pc = null; i.g.position.copy(i.home); i.g.quaternion.copy(i.q); i.g.scale.setScalar(i.s) };
+function setBench(z) {
+  BN.clear(); BN.z = z; const Z = ZV[z], o = z > 4 ? 0 : Z.c[2] * 1.05; if (o) { const g = new T.RingGeometry(Z.r, o, 96, 1).rotateX(-PI / 2), u = g.attributes.uv, p = g.attributes.position, k = Z.c[2] / 5.5; for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) / k, p.getZ(i) / k); const m = new T.Mesh(g, new T.MeshStandardMaterial({ map: matT, roughness: .92, metalness: 0, envMapIntensity: .5 })); m.receiveShadow = true; m.position.y = Z.y; const e = new T.Mesh(ring(Z.r - .04, Z.r + .05, -.12, .02, { seg: 96, b: .01 }), M.black); m.add(e); BN.m = m; sc.add(m) }
+  STEPS.forEach((s, i) => { if (s.z !== z || s.k !== 'place' || i < S.i) return; const us = s.lift ? [Object.keys(P).filter(n => P[n].on)] : s.u; s.slots = us.map(n => ({ n })); s.slots.forEach((l, j) => { const g = unit(l.n).g, it = { i, j, slot: l, g, lift: s.lift, nm: nameOf(s, l.n[0]) }; g.visible = false; g.traverse(m => m.it = it); sc.add(g); BN.it.push(it); laid(it) }) });
+}
+const ghostG = new T.MeshStandardMaterial({ color: 0xffd27a, emissive: 0x6a4a10, transparent: true, opacity: .3, depthWrite: false, metalness: 0, roughness: 1 });
 
 // ---------- 손놀림별 처리기. down이 참을 돌려주면 시점 돌리기를 막는다
 const K = {};
-const buzz = v => { try { S.snd !== 0 && navigator.vibrate && navigator.vibrate(v) } catch (e) { } };
-// 끼우기는 하나뿐이다. 가까이 가면 끌려와 닿고, 자리를 찾아 내려앉아, 딸깍 물린다
+// 자리 가까이에서 끌림이 생기고, 쥔 채로 대고 있으면 미세하게 흔들리며 자리를 찾고, 찾으면 짧게 내려앉아 물린다. 시계방과 같은 값이다. 중간에 놓으면 걸쳐 있다
 K.place = st => {
-  const box = $('tray'), U0 = st.lift ? [Object.keys(P).filter(n => P[n].on)] : st.u; if (st.lift) { inst(st.u); jig.visible = false; U0[0].forEach(n => P[n].g.visible = false) }
-  const left = U0.map((n, i) => ({ n, i })), one1 = st.same || st.order, tiles = one1 ? [left[0]] : left; let ghosts = [], hold = null, done = 0, T1 = 0; box.innerHTML = '';
-  const reG = () => { ghosts.forEach(g => sc.remove(g.g)); ghosts = (st.order ? left.slice(0, 1) : left).map(l => { const u = unit(l.n, 1); u.l = l; sc.add(u.g); return u }) }, free1 = () => !hold && !done;
-  tiles.forEach(l => { const b = document.createElement('button'), c = document.createElement('canvas'), s = document.createElement('span'); c.width = c.height = 200; s.textContent = st.name || NAME[l.n[0]]; b.append(c, s); b.setAttribute('aria-label', s.textContent); l.b = b; thumb(c, l.n); box.append(b); const me = () => one1 ? left[0] : l;
-    b.onpointerdown = e => { if (!free1() || !me()) return; e.preventDefault(); grab(me(), e.clientX, e.clientY); try { cv.setPointerCapture(e.pointerId) } catch (x) { } };
-    b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && free1() && me()) { e.preventDefault(); const g = ghosts.find(q => q.l === me()), p = pj(g.c); grab(me(), ...p); hold.lock = g.l; hold.g.position.copy(g.c).addScaledVector(dirW(g.l.n[0]), 1) } } });
-  const btn = l => (one1 ? tiles[0] : l).b, cnt = l => { if (one1) { const b = tiles[0].b; b.dataset.n = left.length; b.hidden = !left.length } else if (l) l.b.hidden = true }; cnt();
-  const lift = () => touch ? 56 : 0, T0 = touch ? 42 : 34;
-  function grab(l, x, y) { const u = unit(l.n); Object.assign(u, { l, x, y, px: x, py: y, pr: 0, st: 0, wt: clamp(u.R / 4, .1, 1), at: l, q: new T.Quaternion() }); hold = u; sc.add(u.g); btn(l).classList.add('up'); $('card').className = ''; const q = onPlane(x, y - lift(), cam.getWorldDirection(V()), V(0, C.y, 0)); if (q) u.g.position.copy(q); SN.wake(); SN.tick(900) }
-  const near = h => { let g = null, m = 1e9; for (const q of ghosts) { if (h.lock ? q.l !== h.lock : !one1 && q.l !== h.l) continue; const p = pj(q.c), d = Math.min(Math.hypot(p[0] - h.x, p[1] - h.y + lift()), Math.hypot(p[0] - h.x, p[1] - h.y)); if (d < m) m = d, g = q } return [g, h.lock ? 0 : m] };
-  const face = (h, l) => { if (h.at === l && !w) return; h.at = l; const k = unit(l.n); h.g.children.forEach((m, i) => { m.quaternion.copy(k.g.children[i].quaternion); m.position.copy(k.g.children[i].position) }) };
-  function carry(h, dt) {
-    let [g, m] = near(h); if (h.st && !h.lock) { g = ghosts.find(q => q.l === h.at) || g; m = Math.hypot(h.x - h.cx, h.y - h.cy) } const pos = onPlane(h.x, h.y - lift(), cam.getWorldDirection(V()), g ? g.c : V(0, C.y, 0)) || h.g.position.clone(), mv = Math.hypot(h.x - h.px, h.y - h.py); h.px = h.x; h.py = h.y; let a = 0;
-    if (g && m < T0 * 3.4) {
-      face(h, g.l); const d = dirW(g.l.n[0]), L = clamp(Math.max(P[g.l.n[0]].off, g.R * .3), .5, 1.6) * .6;
-      if (m < T0 * (h.st ? 1.7 : 1)) {
-        if (!h.st) { h.st = 1; h.pr = 0; h.cx = h.x; h.cy = h.y; if (w) { w = 0; reG(); face(h, g.l); g = ghosts.find(q => q.l === g.l) } SN.tap(h.wt); buzz(5) }
-        h.pr = Math.min(1, h.pr + (dt * 1.2 + (h.lock ? 0 : Math.min(mv, 12) * .0025)) / (1 + h.wt * .4)); const s = h.pr; if (s > .55 && h.st < 2) { h.st = 2; SN.grip(h.wt); buzz(7) }
-        T1 += dt; a = Math.sin(T1 * 21) * (1 - s) * (st.m || .1) * .07; pos.copy(g.c).addScaledVector(d, L * (s < .55 ? 1 - s * .7 : .615 * (1 - (s - .55) / .45) ** 1.6 + .02)); if (s >= 1) return click(h, g, d);
-      } else { h.st = 0; const u = clamp(1 - (m - T0) / (T0 * 2.4), 0, 1), z = L * (1 + (1 - ease(u)) * .8); pos.lerp(g.c, u ** .7 * .9).addScaledVector(d, z) }
-      const q = h.q.setFromAxisAngle(d, a), o = Math.abs(d.y) > .9 && Math.hypot(g.c.x, g.c.z) < g.R * .35 ? V(g.c.x, 0, g.c.z) : V(); h.g.quaternion.copy(q); pos.add(o.clone().applyQuaternion(q)).sub(o);
-    } else h.st = 0;
-    h.g.position.lerp(pos, 1 - Math.exp(-dt * (h.st ? 30 : 22)));
-  }
-  function click(h, g, d) {
-    const l = g.l, n = l.n, a = h.g.position.clone(), q0 = h.g.quaternion.clone(), I = new T.Quaternion(); done = 1; left.splice(left.indexOf(l), 1); btn(h.l).classList.remove('up'); cnt(l); ghosts.forEach(q => sc.remove(q.g)); ghosts = [];
-    anim(.06, t => { h.g.position.lerpVectors(a, g.c, t); h.g.quaternion.slerpQuaternions ? h.g.quaternion.slerpQuaternions(q0, I, t) : h.g.quaternion.copy(q0).slerp(I, t) }, () => {
-      sc.remove(h.g); hold = null; inst(n); SN.fit(h.wt); buzz(16); shake = .006 + h.wt * .03; FX.spark(g.c.clone().addScaledVector(d, -.1), 5, .4); if (st.g) w = 1.1;
-      const pb = n.length < 4 ? n : []; anim(.2, t => { const e = Math.exp(-t * 5.2) * Math.abs(Math.sin(t * 11.6)) * (1 - t) * .035; pb.forEach(k => P[k].g.position.copy(P[k].base).addScaledVector(P[k].dir, e)) }, () => { pb.forEach(k => P[k].g.position.copy(P[k].base)) });
-      if (left.length) { done = 0; reG() } else setTimeout(next, 420);
+  if (BN.z !== st.z) setBench(st.z); if (st.lift) { inst(st.u); jig.visible = false; st.slots[0].n.forEach(n => P[n].g.visible = false) } layout();
+  const mine = () => BN.it.filter(i => i.i === S.i && !i.gone), left = [...st.slots]; let h = null, gh = [], end = 0; const swap = st.same && (() => { const q = st.slots.map(l => P[l.n[0]].g.getWorldQuaternion(new T.Quaternion())); return q.length > 1 && q[0].angleTo(q[1]) > .01 })();
+  const ghost = on => { gh.forEach(g => sc.remove(g)); gh = []; if (on) (swap ? left : [h.it.slot]).forEach(l => { const g = unit(l.n, 1).g; g.traverse(m => { if (m.isMesh) m.material = ghostG }); g.slot = l; sc.add(g); gh.push(g) }) };
+  const cen = l => { const u = unit(l.n); return { l, c: u.c, d: dirW(l.n[0]), R: u.R, u } };
+  const lift = () => touch ? 48 : 0, dist = c => { const p = pj(c), x = h.x - h.ox, y = h.y - h.oy; return Math.min(Math.hypot(p[0] - x, p[1] - y + lift()), Math.hypot(p[0] - x, p[1] - y)) }, pxR = (c, R) => { const a = pj(c), b = pj(c.clone().add(V(0, 1, 0).applyQuaternion(cam.quaternion).multiplyScalar(R))); return Math.hypot(a[0] - b[0], a[1] - b[1]) };
+  function face(it, t) { if (it.fc === t.l) return; const a = it.g.children[0].quaternion.clone(), b = t.u.g.children[0].quaternion; it.g.children.forEach((m, i) => { m.quaternion.copy(t.u.g.children[i].quaternion); m.position.copy(t.u.g.children[i].position) }); it.g.quaternion.multiply(a).multiply(b.clone().invert()); it.fc = t.l }
+  function pick(x, y) { const L0 = BN.it.filter(i => i.on && !i.gone); ray.setFromCamera({ x: x / W * 2 - 1, y: 1 - y / H * 2 }, cam); const r = ray.intersectObjects(L0.map(i => i.g), true)[0]; if (r) return r.object.it; let b = null, m = touch ? 40 : 22; for (const i of L0) { const p = pj(i.g.position), d = Math.hypot(p[0] - x, p[1] - y) - pxR(i.g.position, i.R * i.s) * .7 - (i.i === S.i ? 6 : 0); if (d < m) m = d, b = i } return b }
+  function grab(it, x, y, lock) { w = 0; it.mv = (it.mv || 0) + 1; const f = BN.it.find(i => !i.gone && i.i === S.i); let no = ''; if (it.i !== S.i) no = f.nm + ' 먼저 들어가야 합니다'; else if (st.order && it.slot !== left[0]) no = '더 큰 날개판이 먼저 들어가야 합니다'; h = { it, x, y, px: x, py: y, pr: 0, st: 0, no, lock, ts: (swap ? left.filter(l => !mine().some(i => i !== it && i.pc && i.pc.l === l)) : [it.slot]).map(cen), ox: 0, oy: 0 }; if (it.pc) { const t = h.ts.find(q => q.l === it.pc.l), p = pj(t.c); Object.assign(h, { t, st: 1, pr: it.pc.pr, ox: x - p[0], oy: y - p[1] }); if (h.pr > .55) h.st = 2; it.pc = null } if (it.fc === undefined) it.fc = it.slot; if (no) say(no, 1); else ghost(1); $('card').className = ''; SN.wake(); SN.pick() }
+  function home(it) { it.pc = null; const n = it.mv = (it.mv || 0) + 1, a = it.g.position.clone(), q = it.g.quaternion.clone(), s = it.g.scale.x, k = CG.r * .05; laid(it); if (it.fc !== it.slot) { const o = it.fc; it.fc = o; face(it, cen(it.slot)); q.copy(it.g.quaternion) } anim(.4, t => { if (it.mv !== n) return; const e = ease(t); it.g.position.lerpVectors(a, it.home, e); it.g.position.y += Math.sin(e * PI) * k; it.g.quaternion.copy(q).slerp(it.q, e); it.g.scale.setScalar(lerp(s, it.s, e)) }) }
+  function put(t) {
+    const it = h.it, a = it.g.position.clone(), q = it.g.quaternion.clone(), s = it.g.scale.x; h = null; ghost(0); left.splice(left.indexOf(t.l), 1); it.gone = 1; const o = it.slot; if (o !== t.l) { const j = BN.it.find(i => i !== it && i.i === S.i && i.slot === t.l); if (j) { if (j.fc === undefined) j.fc = j.slot; j.slot = o; face(j, cen(o)); laid(j); rest(j) } }
+    SN.pick(); anim(a.distanceTo(t.c) < t.R * .3 ? .07 : .2, k => { const e = ease(k); it.g.position.lerpVectors(a, t.c, e); it.g.quaternion.copy(q).slerp(IQ, e); it.g.scale.setScalar(lerp(s, 1, e)) }, () => {
+      sc.remove(it.g); inst(t.l.n); BN.it.some(i => !i.home && !i.gone) && layout(); SN.seat(clamp(t.R * 9, 3, 40)); buzz(14); const m = t.l.n.length < 4 ? t.l.n : [], A = clamp(t.R * .025, .006, .04);
+      anim(.22, k => { const u = k * .22, e = k < 1 ? Math.exp(-u * 26) * Math.abs(Math.sin(u * 58)) * A : 0; m.forEach(n => P[n].g.position.copy(P[n].base).addScaledVector(P[n].dir, e)) }); if (!left.length && !end) { end = 1; setTimeout(next, 260) }
     });
   }
-  reG();
-  return { get _() { return { ghosts, left, tiles, st, hold, done } }, down() { }, move(x, y) { if (hold && !hold.lock) { hold.x = x; hold.y = y } },
-    up() { const h = hold; if (!h || h.lock || done) return; const [g, m] = near(h); if (h.st) h.lock = h.at; else if (g && m < T0 * 2.4) h.lock = g.l; else { sc.remove(h.g); hold = null; btn(h.l).classList.remove('up') } },
-    tick(dt) { if (w && left.length && !done) reG(); if (hold && !done) carry(hold, dt); ghosts.forEach(q => q.g.visible = !hold || !hold.st); box.style.visibility = hold && hold.st ? 'hidden' : '' },
-    hud() { }, quit() { ghosts.forEach(g => sc.remove(g.g)); hold && sc.remove(hold.g); box.innerHTML = ''; box.style.visibility = '' } };
+  function carry(dt) {
+    const it = h.it, g = it.g, mv = Math.hypot(h.x - h.px, h.y - h.py); h.px = h.x; h.py = h.y; let t = null, m = 1e9; if (!h.no) for (const q of h.ts) { const d = h.lock ? 0 : dist(q.c); if (h.st && q === h.t) { t = q; m = d; break } if (d < m) m = d, t = q }
+    const pr = t ? clamp(pxR(t.c, t.R) * .3, 20, 46) * (touch ? 1.5 : 1) : 1, n = cam.getWorldDirection(V()), w0 = onPlane(h.x - h.ox, h.y - h.oy - lift(), n, t ? t.c : it.home) || g.position.clone(), u = t ? clamp(1 - (m - pr) / (pr * 2 + 60), 0, 1) : 0, L = t ? clamp(t.R * .2, .06, .4) : 0; let p = w0, qt = IQ;
+    if (t) {
+      face(it, t); const pull = clamp(1 - m / (pr * 2.2), 0, 1) ** .7 * .9; p = w0.clone().lerp(t.c, pull).addScaledVector(t.d, L + (1 - ease(u)) * clamp(t.R * .7, .3, 1.5));
+      if (m < pr * (h.st ? 1.25 : 1)) {
+        if (!h.st) { h.st = 1; h.t = t; SN.touch(); buzz(6) } h.pr = Math.min(1, h.pr + dt * 1.15 + (h.lock ? 0 : mv * .0045)); const s = h.pr; if (s > .55 && h.st < 2) { h.st = 2; SN.find(); buzz(8) }
+        const j = (1 - s) * clamp(t.R * .032, .01, .07), T1 = h.T1 = (h.T1 || 0) + dt, X = V(1, 0, 0).applyQuaternion(cam.quaternion), Y = V(0, 1, 0).applyQuaternion(cam.quaternion), o = X.multiplyScalar(Math.sin(T1 * 23) * j).addScaledVector(Y, Math.cos(T1 * 19) * j).addScaledVector(w0.clone().sub(t.c), h.lock ? 0 : .1 * (1 - s)); o.addScaledVector(t.d, -o.dot(t.d));
+        p = t.c.clone().addScaledVector(t.d, L * (s < .55 ? 1 - s * .7 : .62 * (1 - (s - .55) / .45) ** 1.6 + .02)).add(o); qt = qA(V(Math.sin(T1 * 11), 0, Math.cos(T1 * 13)).normalize(), (1 - s) * .05); if (s >= 1) return put(t);
+      } else if (h.st) { h.st = 0; h.pr = 0; SN.pick() }
+    }
+    g.position.lerp(p, 1 - Math.exp(-dt * (h.st ? 30 : 20))); g.quaternion.slerp(t ? qt : it.q, 1 - Math.exp(-dt * (h.st ? 22 : 14))); g.scale.setScalar(damp(g.scale.x, t ? 1 : it.s, 9, dt));
+    ghostG.opacity = h.st ? .12 : .24 + .08 * Math.sin(now * 5);
+  }
+  return { get _() { return { h, left, mine, st, pick, end } }, down(x, y) { if (h || end) return true; const i = pick(x, y); if (i) { grab(i, x, y); return true } }, move(x, y) { if (h && !h.lock) { h.x = x; h.y = y } else if (!h && !touch) { const t = performance.now(); if (t - (pick.t || 0) > 90) { pick.t = t; cv.style.cursor = pick(x, y) ? 'grab' : '' } } },
+    up() { if (!h || h.lock) return; const i = h.it; if (h.st && !h.no) { i.pc = { l: h.t.l, pr: h.pr }; SN.touch(); h = null; ghost(0); return } h = null; ghost(0); home(i) }, key(d) { if (d && !h && !end) { const i = st.order ? mine().find(i => i.slot === left[0]) : mine().find(i => i.pc) || mine()[0]; i && i.home && grab(i, 0, 0, 1) } },
+    tick(dt) { if (h) carry(dt) }, hud() { if (h || end) return; const i = st.order ? mine().find(i => i.slot === left[0]) : (mine().find(i => i.pc) || mine().find(i => i.home)); if (!i || !i.home) return; const u = i.uc || (i.uc = {}); if (u.s !== i.slot || u.th !== ST.th) { const c = cen(i.slot); Object.assign(u, { s: i.slot, th: ST.th, c: c.c, R: c.R }) } for (const [c, r] of [[i.g.position, i.R * i.s], [u.c, u.R]]) { const p = pj(c); circle(p[0], p[1], clamp(pxR(c, r) * .9, 20, Math.min(W, H) * .13), '#ffe08a', 3) } },
+    quit() { ghost(0); if (h) home(h.it); h = null; cv.style.cursor = '' } };
 };
 
 const SEAM = { deck: [1.115, -1.9], collar: [1.385, 5.27] }, seamM = new T.MeshStandardMaterial({ color: 0x55565a, metalness: .9, roughness: .45 });
 function seam(k) { if (root.getObjectByName('seam_' + k)) return; const [r, y] = SEAM[k], m = new T.Mesh(new T.TorusGeometry(r, .026, 8, 200).rotateX(PI / 2), seamM); m.position.y = y; m.name = 'seam_' + k; root.add(m) }
 
-K.hose = st => {
-  let i = 0, drag = 0, x = 0, y = 0, m = null, done = 0; const mat = M.black, ends = k => { const q = hoseP(k); return [q[0], q[4]] }, cur = V(); const start = () => { const [a, b] = ends(i); cur.copy(a).add(V(a.x * .16, .22, a.z * .16)); CG.a = Math.atan2(-(a.z + b.z), a.x + b.x) + .25 }; start();
-  const re = () => { const [a] = ends(i), b = cur, q = a.clone().lerp(b, .5); q.multiplyScalar(1 + .12); q.y -= .3 * Math.min(1, a.distanceTo(b)); const g = tube([a, a.clone().add(V(a.x * .08, .18, a.z * .08)), q, b], .055, 26, 9); if (m) { m.geometry.dispose(); m.geometry = g } else { m = new T.Mesh(g, mat); m.add(new T.Mesh(new T.SphereGeometry(.1, 20, 14), M.rose)); m.castShadow = true; sc.add(m) } m.children[0].position.copy(b) };
-  return { get _() { return { i, cur, b: ends(Math.min(i, 2))[1] } }, down(px, py) { const p = pj(cur); if (!done && Math.hypot(p[0] - px, p[1] - py) < 60) { drag = 1; x = px; y = py; SN.tick(900); return true } }, move(px, py) { x = px; y = py }, up() { drag = 0 }, plug() { drag = 0; const [, b] = ends(i); { inst(['hose' + i]); SN.fit(.25); buzz(14); FX.spark(b, 5, .4); shake = .012; if (++i > 2) { done = 1; sc.remove(m); setTimeout(next, 500) } else start() } },
-    tick(dt) { if (done) return; if (drag) { const [, b] = ends(i), p = pj(b), n = cam.getWorldDirection(V()); let q = onPlane(x, y - (touch ? 40 : 0), n, b) || cur; if (Math.hypot(p[0] - x, p[1] - y + (touch ? 40 : 0)) < 46) q = b; cur.lerp(q, 1 - Math.exp(-(q === b ? 9 : 20) * dt)); if (q === b && cur.distanceTo(b) < .02) { this.plug(); if (done) return } } re() }, hud() { if (done) return; const [, b] = ends(i), p = pj(b), q = pj(cur); circle(p[0], p[1], 24 + 3 * Math.sin(now * 5), '#dcffa0', 2.5); if (!drag) { circle(q[0], q[1], 20, '#fff', 2.5) } }, quit() { m && sc.remove(m) } };
-};
-
 K.test = st => {
-  let t = 0, big = st.z === 0; wg = st.spin; ZONE[st.z][2].forEach(k => lit[k] = 1); big ? SN.wakeup() : SN.wake(); const a0 = CG.a, len = big ? 3.6 : 5;
+  BN.clear();  let t = 0, big = st.z === 0; wg = st.spin; ZONE[st.z][2].forEach(k => lit[k] = 1); big ? SN.wakeup() : SN.wake(); const a0 = CG.a, len = big ? 3.6 : 5;
   return { tick(dt) { t += dt; if (!st.usr) CG.a += dt * .13; if (t > len - 1.8) wg = 0; if (t > len) next() }, hud() { }, quit() { wg = 0; ZONE[st.z][2].forEach(k => lit[k] = .3) } };
 };
 
 // ---------- 시동. 단추 하나
 const pan = () => { const r = clamp(Math.min(W * .2, H * .1), 58, 84); return [W / 2, H - r - (W < H ? 150 : 128), r] };
 K.start = () => {
-  let on = 0, p = 0; const go = () => { if (on) return; on = 1; SN.wake(); anim(.12, t => p = t, () => { SN.fit(.5); SN.clunk(.7); buzz(20); shake = .05; Object.keys(L).forEach(k => lit[k] = 1); wg = 2; setTimeout(next, 900) }) };
+  BN.clear();  let on = 0, p = 0; const go = () => { if (on) return; on = 1; SN.wake(); anim(.12, t => p = t, () => { SN.lock(); SN.clunk(.7); buzz(20); shake = .05; Object.keys(L).forEach(k => lit[k] = 1); wg = 2; setTimeout(next, 900) }) };
   return { down(x, y) { const [cx, cy, r] = pan(); if (Math.hypot(x - cx, y - cy) < r * 1.25) { go(); return true } }, key(d) { d && go() }, tick() { }, quit() { },
     hud() { const [x, y, r] = pan(), d = (o, c, k) => { hx.fillStyle = c; hx.beginPath(); hx.arc(x, y + o, k, 0, TAU); hx.fill() }; d(0, 'rgba(12,13,15,.8)', r * 1.18); d(4, '#7a2412', r * .92); d(-6 + p * 9, on && p >= 1 ? '#c8ff6a' : '#e2532d', r * .9); hx.fillStyle = on && p >= 1 ? '#14161a' : '#fff'; hx.font = `600 ${r * .4 | 0}px "IBM Plex Sans KR"`; hx.textAlign = 'center'; hx.textBaseline = 'middle'; hx.fillText('시동', x, y - 6 + p * 9) } };
 };
@@ -127,16 +145,16 @@ const panel = (x, y, w, h, r = 8) => { hx.fillStyle = 'rgba(12,13,15,.72)'; hx.b
 // ---------- 흐름
 const AN = []; const anim = (d, f, e) => AN.push({ t: 0, d, f, e }), lit = Object.fromEntries(Object.keys(L).map(k => [k, 0])), mood = { v: 0, g: 0 };
 function begin(first) {
-  const st = STEPS[S.i]; if (!st) return ending(); if (first || !STEPS[S.i - 1] || STEPS[S.i - 1].z !== st.z) card(); head(); line(st.t, st.h); $('tray').innerHTML = ''; if (st.c) look(st.c, first); ui = true;
+  const st = STEPS[S.i]; if (!st) return ending(); if (first || !STEPS[S.i - 1] || STEPS[S.i - 1].z !== st.z) card(); head(); line(st.t, st.h); if (viewOf(st) && (first || st.k !== 'place' || BN.z !== st.z)) look(viewOf(st), first); ui = true;
   const go = () => { if (act === null) act = K[st.k](st) }; if (Math.abs(w) > .02 && st.k !== 'test' && st.z < 7) { wg = 0; wait = go } else go();
 }
 let wait = null; function next() { act && act.quit(); act = null; const st = STEPS[S.i]; if (!st) return; S.i++; save(); if (S.i < STEPS.length) begin() }
 function restore() { for (let i = 0; i < S.i; i++) { const s = STEPS[i]; if (s.u) s.u.forEach(n => inst([].concat(n))); if (s.k === 'test') ZONE[s.z][2].forEach(k => lit[k] = .3) } if (P.deck.on) jig.visible = false; hook.visible = trolley.visible = false }
-function ending() { S.i = STEPS.length; save(); act = null; free = true; ui = false; inst(Object.keys(P)); jig.visible = hook.visible = false; Object.keys(L).forEach(k => lit[k] = 1.1); mood.g = 1; wg = 5; ST.og = 1; $('bar').hidden = true; $('tray').innerHTML = ''; $('hd').hidden = true; $('end').hidden = false; const m = Math.max(1, Math.round(S.t / 60)); $('es').textContent = `부품 ${Object.values(P).filter(o => !o.bolt).length}개, ${m >= 60 ? (m / 60 | 0) + '시간 ' : ''}${m % 60}분`; look([C.a, .2, 21.5, 1]) }
+function ending() { S.i = STEPS.length; save(); act = null; free = true; ui = false; BN.clear(); inst(Object.keys(P)); jig.visible = hook.visible = false; Object.keys(L).forEach(k => lit[k] = 1.1); mood.g = 1; wg = 5; ST.og = 1; $('bar').hidden = true; $('hd').hidden = true; $('end').hidden = false; const m = Math.max(1, Math.round(S.t / 60)); $('es').textContent = `부품 ${Object.values(P).filter(o => !o.bolt).length}개, ${m >= 60 ? (m / 60 | 0) + '시간 ' : ''}${m % 60}분`; look([C.a, .2, 21.5, 1]) }
 $('sp').oninput = e => wg = +e.target.value; $('xp').oninput = e => ST.xg = +e.target.value; $('op').oninput = e => ST.og = +e.target.value; $('lt').onclick = () => { mood.g = mood.g ? 0 : 1; $('lt').textContent = mood.g ? '격납고 불 켜기' : '격납고 불 끄기' }; $('ph').onclick = () => { document.body.classList.add('photo'); say('화면을 누르면 돌아옵니다') };
 $('rs').onclick = () => { if ($('rs').dataset.q) { localStorage.setItem(KEY, JSON.stringify({ i: 0, t: 0, b: 0, snd: SN.on })); location.reload() } else { $('rs').dataset.q = 1; $('rs').textContent = '정말 처음부터'; setTimeout(() => { delete $('rs').dataset.q; $('rs').textContent = '처음부터 다시 짜기' }, 3000) } };
 $('snd').onclick = () => { SN.on = 1 - SN.on; S.snd = SN.on; save(); sui() }; const sui = () => { $('snd').textContent = SN.on ? '소리 켬' : '소리 끔'; $('snd').setAttribute('aria-pressed', !!SN.on) }; sui();
-$('vw').onclick = () => { const s = STEPS[S.i]; free ? look([C.a, .2, 21.5, 1]) : s && s.c && look(s.c) };
+$('vw').onclick = () => { const s = STEPS[S.i]; free ? look([C.a, .2, 21.5, 1]) : s && viewOf(s) && look(viewOf(s)) };
 
 const pts = new Map(); let orb = false, pin2 = 0;
 addEventListener('pointerdown', () => SN.on && SN.wake(), { capture: true });
@@ -146,7 +164,7 @@ const pup = e => { pts.delete(e.pointerId); if (pts.size < 2) pin2 = 0; orb = fa
 cv.addEventListener('wheel', e => { e.preventDefault(); CG.r = clamp(CG.r * Math.exp(e.deltaY * .0011), 2.4, 22.5) }, { passive: false });
 addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (e.target.type !== 'range') CG.a += e.key === 'ArrowLeft' ? .12 : -.12 } else if (e.key === ' ' && act && act.key && !e.repeat && e.target.tagName !== 'BUTTON') { e.preventDefault(); act.key(1) } }); addEventListener('keyup', e => { if (e.key === ' ' && act && act.key) act.key(0) });
 
-let q0 = touch ? 1 : 1.35; function fit() { W = innerWidth; H = innerHeight; const d = devicePixelRatio || 1; PR = Math.min(2, d * q0); while (W * PR * H * PR > 5.2e6) PR *= .93; const a = W * PR | 0, b = H * PR | 0; R.setSize(a, b, false); PP.size(a, b); cam.aspect = W / H; hud.width = W * Math.min(2, d); hud.height = H * Math.min(2, d); hx.setTransform(Math.min(2, d), 0, 0, Math.min(2, d), 0, 0) } addEventListener('resize', () => { fit(); const s = STEPS[S.i]; s && s.c && look(s.c) });
+let q0 = touch ? 1 : 1.35; function fit() { W = innerWidth; H = innerHeight; const d = devicePixelRatio || 1; PR = Math.min(2, d * q0); while (W * PR * H * PR > 5.2e6) PR *= .93; const a = W * PR | 0, b = H * PR | 0; R.setSize(a, b, false); PP.size(a, b); cam.aspect = W / H; hud.width = W * Math.min(2, d); hud.height = H * Math.min(2, d); hx.setTransform(Math.min(2, d), 0, 0, Math.min(2, d), 0, 0) } addEventListener('resize', () => { fit(); const s = STEPS[S.i]; if (s && viewOf(s)) look(viewOf(s)); if (BN.z >= 0) { BN.it.forEach(i => i.home = null); layout(1) } });
 let slow = 0, fc = 0, last = 0;
 const stat = Object.values(M).filter(m => m.isMeshStandardMaterial);
 function frame(ms) {
@@ -160,7 +178,6 @@ function tickAll(dt, raw = dt) {
   for (const k in L) L[k].on.value = damp(L[k].on.value, lit[k], 2.2, dt); mood.v = damp(mood.v, mood.g, 1.4, dt);
   const m = mood.v; key.intensity = 3 * (1 - .8 * m); rim.intensity = .75 + .1 * m; rim.color.setRGB(.33 + .05 * m, .53 - .08 * m, 1); beam.material.uniforms.k.value = m * Math.min(1, w / 3); if (m > .5 && w > 1 && Math.random() < .5) FX.mote(az(Math.random() * TAU, 1 + Math.random() * 5.5, FY + Math.random() * 3)); fill.intensity = .22 * (1 - .6 * m); heart.intensity = L.core.on.value * (.7 + 1.5 * m) * (1 + .08 * Math.sin(now * 3)); stat.forEach(x => x.envMapIntensity = 1 - .5 * m); PP.fin.uniforms.ex.value = 1 + .1 * m;
   act && act.tick && act.tick(dt); pose(); camera(dt); FX.tick(dt); SN.run(w / 5, STEPS[Math.min(S.i, STEPS.length - 1)].z);
-  if (jobs.length && !document.hidden) jobs.splice(0, 2).forEach(f => f());
   R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = fc++ % 2 === 0; PP.draw(clamp(C.r * .045, .18, .8));
   hx.clearRect(0, 0, W, H); if (act && act.hud && !document.body.classList.contains('photo')) act.hud(); if (tipT > 0 && (tipT -= dt) <= 0) $('say').className = '';
 }
