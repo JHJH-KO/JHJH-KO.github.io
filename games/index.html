@@ -38,6 +38,7 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:12p
 Object.assign(WORDS, {
   '저장소': ['Storehouse', '倉庫', '仓库', 'Almacén'], '브라우저에서 바로 하는 게임과 책을 모아 둔 곳': ['Games and books that open right in your browser', 'ブラウザですぐ遊べるゲームと本の置き場', '在浏览器里直接玩的游戏和书', 'Juegos y libros que se abren en el navegador'],
   '시계방': ['Watch Shop', '時計店', '钟表店', 'Relojería'], '시계를 고치고 만들어 파는 시계방': ['Repair watches, build your own and sell them', '時計を直し、作って売る店', '修表、做表、卖表的小店', 'Repara relojes, crea los tuyos y véndelos'],
+  '닫힘': ['Door Close', '閉', '关门', 'Cerrar puertas'], '엘리베이터 문을 닫고 면접에 늦지 않게 가는 게임': ['Shut the lift doors and make it to your interview', 'エレベーターの扉を閉めて面接に急ぐゲーム', '关上电梯门、赶去面试的游戏', 'Cierra el ascensor y llega a tiempo a tu entrevista'], '모기': ['Mosquito', '蚊', '蚊子', 'El mosquito'], '자다 깨서 모기를 잡는 게임': ['Hunt a mosquito in the middle of the night', '夜中に起きて蚊を退治するゲーム', '半夜醒来打蚊子的游戏', 'Caza un mosquito en plena noche'], '눈싸움': ['Staring Contest', 'にらめっこ', '瞪眼比赛', 'Sin pestañear'], '눈을 감으면 지는 게임': ['Blink and you lose', '目を閉じたら負けのゲーム', '闭眼就输的游戏', 'Si parpadeas, pierdes'], '뽁뽁이': ['Bubble Wrap', 'プチプチ', '气泡膜', 'Plástico de burbujas'], '뽁뽁이를 터뜨리고 물건을 무사히 보내는 게임': ['Pop the bubble wrap, then ship what is inside', 'プチプチをつぶして品物を無事に届けるゲーム', '戳破气泡膜、把东西安全寄到的游戏', 'Revienta las burbujas y envía lo de dentro sin romperlo'], 'PC와 폰, 2분': ['PC and phone, 2 minutes', 'PCとスマホ、2分', '电脑和手机，2分钟', 'PC y móvil, 2 minutos'], 'PC와 폰, 3분': ['PC and phone, 3 minutes', 'PCとスマホ、3分', '电脑和手机，3分钟', 'PC y móvil, 3 minutos'],
   '몽당연필': ['Pencil Stub', 'ちびた鉛筆', '铅笔头', 'Lápiz chiquito'], '살아 있는 연필로 숙제를 하는 게임': ['Do your homework with pencils that are alive', '生きている鉛筆で宿題をするゲーム', '用活着的铅笔写作业的游戏', 'Haz los deberes con lápices que están vivos'], 'PC와 폰, 5분': ['PC and phone, 5 minutes', 'PCとスマホ、5分', '电脑和手机，5分钟', 'PC y móvil, 5 minutos'],
   '오르골': ['Music Box', 'オルゴール', '八音盒', 'Caja de música'], '종이에 구멍을 뚫고 손잡이를 돌려 듣는 오르골': ['Punch holes in paper, turn the crank and listen', '紙に穴をあけ、ハンドルを回して聴くオルゴール', '在纸上打孔，摇动手柄来听的八音盒', 'Perfora el papel, gira la manivela y escucha'],
   '열람실': ['Reading Room', '閲覧室', '阅览室', 'Sala de lectura'], '책을 꺼내 한 장씩 넘겨 읽는 도서관': ['Take a book off the shelf and turn its pages', '本を取り出し、一枚ずつめくって読む図書館', '取下一本书，一页页翻着读的图书馆', 'Saca un libro y pasa sus páginas una a una'],
@@ -52,6 +53,10 @@ document.title = trs('저장소'); { const h = document.querySelector('header');
 const GAMES = [
   ['watch', '시계방', '시계를 고치고 만들어 파는 시계방', 'PC와 폰, 저장됨'],
   ['pencil', '몽당연필', '살아 있는 연필로 숙제를 하는 게임', 'PC와 폰, 5분'],
+  ['door', '닫힘', '엘리베이터 문을 닫고 면접에 늦지 않게 가는 게임', 'PC와 폰, 2분'],
+  ['mogi', '모기', '자다 깨서 모기를 잡는 게임', 'PC와 폰, 2분'],
+  ['stare', '눈싸움', '눈을 감으면 지는 게임', 'PC와 폰, 3분'],
+  ['pop', '뽁뽁이', '뽁뽁이를 터뜨리고 물건을 무사히 보내는 게임', 'PC와 폰, 3분'],
   ['orgel', '오르골', '종이에 구멍을 뚫고 손잡이를 돌려 듣는 오르골', 'PC와 폰, 저장됨'],
   ['library', '열람실', '책을 꺼내 한 장씩 넘겨 읽는 도서관', 'PC와 폰, 읽던 쪽 저장됨'],
   ['mech', '조립', '기계를 조립하는 게임', LNG === 'ko' ? 'PC와 폰, 저장됨' : 'PC와 폰, 조립 저장됨'],
