@@ -36,8 +36,9 @@ button,a.b{font:inherit;font-weight:600;color:inherit;background:var(--pan);bord
 <div id="say" role="status"></div>
 <div id="bot"><div id="bar" aria-live="polite" hidden><div id="task"></div><div id="hint"></div></div><div id="tray"></div></div>
 <section id="end" hidden><h1>7호 기관 가동 중</h1><p id="es"></p><label>속도<input id="sp" type="range" min="0" max="9" step=".1" value="5"></label><label>분해<input id="xp" type="range" min="0" max="1" step=".01" value="0"></label><label>꽃잎<input id="op" type="range" min="0" max="1" step=".01" value="1"></label><div><button id="lt">격납고 불 켜기</button><button id="ph">사진 찍기</button><button id="rs">처음부터 다시 짜기</button></div></section>
+<script>fetch("v.txt",{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();if(/^\d+$/.test(t)&&t!=="5"&&!location.search.includes("v="+t))location.replace("?v="+t)}).catch(()=>{})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.onerror = (m, s, l) => { window.ERR = (window.ERR || []).concat(m + ' ' + (s || '').split('/').pop() + ':' + l); if (!window.THREE || /WebGL/.test(m)) { const d = document.createElement('div'); d.id = 'err'; d.textContent = '3D 화면을 띄우지 못했습니다. 새로고침하거나 다른 브라우저로 열어 주세요.'; document.body.append(d) } };</script>
-<script src="machine.js"></script><script src="hall.js"></script><script src="sound.js"></script><script src="steps.js"></script><script src="game.js"></script>
+<script src="machine.js?v=5"></script><script src="hall.js?v=5"></script><script src="sound.js?v=5"></script><script src="steps.js?v=5"></script><script src="game.js?v=5"></script>
 </body>
 </html>
