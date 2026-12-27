@@ -1,7 +1,7 @@
 // 준비된 곡. 모두 저작권이 끝난 가락을 서른 음 오르골에 맞게 새로 편곡했다
 const NM = ['C3', 'D3', 'G3', 'A3', 'B3', 'C4', 'D4', 'E4', 'F4', 'F#4', 'G4', 'G#4', 'A4', 'A#4', 'B4', 'C5', 'C#5', 'D5', 'D#5', 'E5', 'F5', 'F#5', 'G5', 'G#5', 'A5', 'A#5', 'B5', 'C6', 'D6', 'E6'], MAX = 1024;
 const midi = n => { const [, a, s, o] = n.match(/^(.)(#?)(\d)$/); return { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[a] + (s ? 1 : 0) + 12 * (+o + 1) };
-const KO = NM.map(n => ({ C: '도', D: '레', E: '미', F: '파', G: '솔', A: '라', B: '시' })[n[0]] + (n[1] === '#' ? '#' : ''));
+const KO = NM.map(n => ({ ko: '도레미파솔라시', ja: 'ドレミファソラシ', es: 'Do Re Mi Fa Sol La Si' }[LNG] || 'CDEFGAB').match(LNG === 'es' ? /\w+/g : LNG === 'ja' ? /ファ|./g : /./g)['CDEFGAB'.indexOf(n[0])] + (n[1] === '#' ? '#' : ''));
 // 'C5:2 E4+G4 R:3' 처럼 적는다. 쌍점 뒤는 길이, R은 쉼, +는 함께 울림
 const lay = (H, at, str) => { for (const w of str.trim().split(/\s+/)) { const [n, l] = w.split(':'); if (n !== 'R') for (const x of n.split('+')) { const i = NM.indexOf(x); if (i < 0) throw Error('없는 음 ' + x); H[at] |= 1 << i } at += +(l || 1) } return at };
 // r: 자동으로 돌 때의 호흡. [악구 길이, 첫 악구가 시작하는 칸, 깊이, (느려지는 곳 시작, 끝, 배수)...]
