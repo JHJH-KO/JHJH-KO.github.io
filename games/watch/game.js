@@ -853,7 +853,7 @@ function frame(now) {
 }
 function tick(dt, now, draw) {
   if (J) { twUp(dt); const f = J.flip; if (flipA !== f) { flipA += Math.sign(f - flipA) * Math.min(Math.abs(f - flipA), dt * 1.9); const e = flipA * flipA * (3 - 2 * flipA); W.rotation.y = e * PI; W.position.z = 7.4 + Math.sin(e * PI) * 16 } W.updateMatrixWorld(true); if (act && act.ty) hold(dt); if (J && wnd && CAL[J.cal].ty === 'm') winding(dt); run(dt, now); tgUp(dt) }
-  if (!draw) return; keyCam(dt, shf); camUp(dt); cam.updateMatrixWorld(); hud(dt, now); hq && S.gq !== 0 ? PP.draw(C.d - 2, now) : R.render(sc, cam); LP.draw(dt);
+  if (!draw) return; keyCam(dt, shf); camUp(dt); cam.updateMatrixWorld(); window.room && room(now); hud(dt, now); hq && S.gq !== 0 ? PP.draw(C.d - 2, now) : R.render(sc, cam); LP.draw(dt);
 }
 function tutorial() {
   const j = blankJob('tut', { cal: 'man', dial: 'dial:bar:white', hand: 'hand:baton:steel', case: 'case:steel', strap: 'strap:brown' }, { base: 42, beat: 1.4 }); for (const k of ['barrel', 'mspring', 'arbor', 'lid', 'third', 'escape', 'fourth', 'bbridge', 'ratchet', 'crownw', 'click', 'center']) { j.p[k].in = 1; j.p[k].sc = j.p[k].sc.map(() => 1.1) }
