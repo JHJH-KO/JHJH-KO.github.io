@@ -4,7 +4,7 @@ const HX = new T.Group(), BT = new T.Group();
 const Bag = () => ({ steel: [], dark: [], blk: [], chrome: [], brass: [], hose: [], braid: [] }), LG = { halo: glow(12, .5, 1), body: glow(3, .3, 1.4) };
 const pour = (b, p) => { for (const k in b) if (b[k].length) { const m = new T.Mesh(mergeI(b[k]), B[k]); m.frustumCulled = false; if (k === 'brass' || k === 'chrome') m.layers.set(1); p.add(m) } };
 function mergeI(gs) { let v = 0, n = 0; for (const g of gs) { if (!g.index) { const c = g.attributes.position.count; g.setIndex(Array.from({ length: c }, (_, i) => i)) } v += g.attributes.position.count; n += g.index.count } const P = new Float32Array(v * 3), N = new Float32Array(v * 3), W = new Float32Array(v * 2), I = new Uint32Array(n); let a = 0, b = 0; for (const g of gs) { P.set(g.attributes.position.array, a * 3); N.set(g.attributes.normal.array, a * 3); g.attributes.uv && W.set(g.attributes.uv.array, a * 2); const x = g.index.array; for (let i = 0; i < x.length; i++) I[b + i] = x[i] + a; b += x.length; a += g.attributes.position.count } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setAttribute('uv', new T.BufferAttribute(W, 2)); g.setIndex(new T.BufferAttribute(I, 1)); return g }
-const LOW = matchMedia('(pointer:coarse)').matches, q8 = n => LOW ? Math.max(5, n * .7 | 0) : n;
+const LOW = FAST.phone || FAST.weak, q8 = n => LOW ? Math.max(5, n * .7 | 0) : n;
 const mir = p => p.map(v => V(-v.x, v.y, v.z));
 // 가닥 하나: 종류를 골라 담고 이음쇠를 끼운다
 function strand(b, pts, r, kind, o = {}) {
