@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script>fetch("v.txt",{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();if(/^\d+$/.test(t)&&t!=="2"&&!location.search.includes("v="+t))location.replace("?v="+t)}).catch(()=>{})</script>
+<script>fetch("v.txt",{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();if(/^\d+$/.test(t)&&t!=="3"&&!location.search.includes("v="+t))location.replace("?v="+t)}).catch(()=>{})</script>
 <title>시계방</title>
 <meta name="description" content="시계를 고치고 만들어 파는 시계방">
 <meta property="og:title" content="시계방">
@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
-<script src="lang.js?v=2"></script>
+<script src="lang.js?v=3"></script>
 <style>
 /* 3D 작업대가 화면 전체, 위는 가게 간판 줄, 오른쪽은 수리 접수증, 아래는 공구 걸이 */
 :root{color-scheme:light;--gr:#12332a;--gr2:#1d4a3d;--ink:#18211d;--mut:#5d625a;--pn:#fff;--ln:#ded7c8;--soft:#f1ece1;--pap:#f7f3ea;--red:#a3262a;--ok:#1d7a4c;--hd:Hahmlet,Georgia,serif;--bd:'IBM Plex Sans KR',system-ui,sans-serif}
@@ -161,12 +161,12 @@ html[lang=ja]{--hd:"Shippori Mincho",Hahmlet,"Yu Mincho",serif;--bd:"IBM Plex Sa
 <section id="pg" hidden><div></div></section>
 <div id="md" hidden><div></div></div><div id="ts" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="mech.js?v=2"></script>
-<script src="parts.js?v=2"></script>
-<script src="cal.js?v=2"></script>
-<script src="game.js?v=2"></script>
-<script src="room.js?v=2"></script>
-<script src="people.js?v=2"></script>
-<script src="shop.js?v=2"></script>
+<script src="mech.js?v=3"></script>
+<script src="parts.js?v=3"></script>
+<script src="cal.js?v=3"></script>
+<script src="game.js?v=3"></script>
+<script src="room.js?v=3"></script>
+<script src="people.js?v=3"></script>
+<script src="shop.js?v=3"></script>
 </body>
 </html>

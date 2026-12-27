@@ -71,6 +71,20 @@ for (const k in CASE_M) { CASE_B[k] = CASE_M[k].clone(); CASE_B[k].roughness = .
 
 // ---------- 기본 도형
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; if (m === M.glass) o.layers.set(1); return o };
+// 안 움직이는 모형을 재질별로 한 덩어리로 합쳐 그리는 횟수를 줄인다. userData.dyn 아래는 건드리지 않는다
+function bake(root) {
+  root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), G = new Map(), walk = o => {
+    if (o !== root && (o.userData.dyn || !o.visible)) return; const g = o.isMesh && o.geometry;
+    if (g && o !== root && !Array.isArray(o.material) && !o.material.transparent && !o.children.length && g.attributes.normal && g.attributes.uv && !g.attributes.color && o.matrixWorld.determinant() > 0) { const k = [o.material.uuid, o.layers.mask, o.castShadow, o.receiveShadow, o.renderOrder].join(); G.has(k) ? G.get(k).push(o) : G.set(k, [o]) }
+    o.children.forEach(walk) }; walk(root);
+  for (const l of G.values()) {
+    if (l.length < 2) continue; let n = 0, m = 0; for (const { geometry: g } of l) { n += g.attributes.position.count; m += g.index ? g.index.count : g.attributes.position.count } const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2), I = new (n > 65535 ? Uint32Array : Uint16Array)(m); let a = 0, b = 0;
+    for (const o of l) { const g = o.geometry, M4 = inv.clone().multiply(o.matrixWorld), p = g.attributes.position.clone().applyMatrix4(M4), q = g.attributes.normal.clone(), nm = new T.Matrix3().getNormalMatrix(M4), v = new T.Vector3(); for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i).applyMatrix3(nm).normalize(); q.setXYZ(i, v.x, v.y, v.z) } P.set(p.array, a * 3); N.set(q.array, a * 3); U.set(g.attributes.uv.array, a * 2); const c = g.index ? g.index.count : p.count; for (let i = 0; i < c; i++) I[b + i] = a + (g.index ? g.index.array[i] : i); a += p.count; b += c; o.parent.remove(o) }
+    const g = new T.BufferGeometry(), o = l[0], x = new T.Mesh(g, o.material); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setAttribute('uv', new T.BufferAttribute(U, 2)); g.setIndex(new T.BufferAttribute(I, 1)); x.layers.mask = o.layers.mask; x.castShadow = o.castShadow; x.receiveShadow = o.receiveShadow; x.renderOrder = o.renderOrder; root.add(x);
+  } return root;
+}
+// 시계 부품: 따로 도는 조각은 남기고 나머지만 합친다. 용두 축은 조각마다 돌아서 뺀다
+function bakeP(g, k) { if (k === 'stem' || k === 'rows') return g; const l = [g.wheel, g.reg, g.fork, g.arm, g.rot].filter(o => o && o !== g); for (const o of [...l, g.hair]) if (o && o !== g) o.userData.dyn = 1; bake(g); l.forEach(o => o.children.length > 1 && bake(o)); return g }
 const cyl = (r, h, m, x, y, z, s = 28, r2 = r) => { const g = new T.CylinderGeometry(r2, r, h, s); g.rotateX(PI / 2); return mesh(g, m, x, y, z) };
 const circ = (r, n = 48, cx = 0, cy = 0, rev) => { const a = []; for (let i = 0; i < n; i++) { const t = (rev ? -1 : 1) * i / n * TAU; a.push(new T.Vector2(cx + Math.cos(t) * r, cy + Math.sin(t) * r)) } return a };
 // 이웃 면의 각이 작으면 법선을 이어 모서리를 둥글게 보이게 한다. 윗면과 아랫면은 평평하게 둔다
