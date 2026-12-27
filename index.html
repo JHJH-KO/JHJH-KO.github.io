@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>저장소</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="브라우저에서 바로 하는 게임을 모아 둔 곳">
+<meta property="og:title" content="저장소">
+<meta property="og:description" content="브라우저에서 바로 하는 게임을 모아 둔 곳">
+<meta property="og:image" content="https://jhjh-ko.github.io/watch/thumb.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{--bg:#e4e8e5;--ink:#17201c;--mut:#4d5a54;--line:#17201c;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#141a17;--ink:#e9eeea;--mut:#a3b0a9;--line:#5b6a62;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans KR",sans-serif;word-break:keep-all}
+main,header{max-width:1120px;margin:auto;padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right))}
+header{padding-block:44px 22px}
+h1{font:600 clamp(40px,7vw,68px)/1.1 Hahmlet,serif;margin:0}
+header p{margin:8px 0 0;color:var(--mut)}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:36px 28px;padding-bottom:72px}
+a{color:inherit;text-decoration:none;display:block;border-bottom:3px solid var(--line);padding-bottom:16px}
+img{display:block;width:100%;aspect-ratio:16/9;max-height:56vh;object-fit:cover}
+h2{font:600 28px/1.2 Hahmlet,serif;margin:16px 0 4px}
+a p{margin:0;max-width:60ch}
+small{display:block;font-size:15px;color:var(--mut);margin-top:6px}
+a:hover h2,a:focus-visible h2{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid currentColor;outline-offset:6px}
+</style>
+</head>
+<body>
+<header><h1>저장소</h1><p>브라우저에서 바로 하는 게임을 모아 둔 곳</p></header>
+<main id="list"></main>
+<script>
+const GAMES = [
+  ['watch', '골목 시계방', '손님 의뢰를 받아 시계를 뜯고, 고치고, 직접 만들어 파는 시계방. 태엽을 감으면 정말로 돌아갑니다.', 'PC와 폰, 저장됨']
+];
+list.innerHTML = GAMES.map(([d, n, t, m]) => `<a href="${d}/"><img src="${d}/thumb.jpg" alt=""><h2>${n}</h2><p>${t}</p><small>${m}</small></a>`).join('');
+</script>
+</body>
+</html>
