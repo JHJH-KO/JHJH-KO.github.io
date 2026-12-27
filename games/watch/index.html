@@ -20,6 +20,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e0a53a;outline-offset:2px}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #bar{position:fixed;left:0;right:0;top:0;z-index:6;background:rgba(18,51,42,.97);color:#fff;display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+#home{color:#fff;font-weight:600;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);border-radius:4px;padding:5px 11px}#home:hover{background:#fff;color:var(--gr)}#home:focus-visible{outline:3px solid #e0a53a;outline-offset:2px}
 #bar h1{margin:0;font:700 20px/1.2 var(--hd)}
 #bar .st{font-variant-numeric:tabular-nums;font-weight:600}
 #bar nav{display:flex;gap:4px;margin-left:auto}
@@ -106,7 +107,7 @@ select,input[type=text],input[type=number]{border:1.5px solid #97a19c;border-rad
 #ld{position:fixed;inset:0;z-index:40;background:var(--gr);color:#fff;display:grid;place-content:center;text-align:center;font:700 34px var(--hd)}#ld small{font:400 16px var(--bd);display:block;margin-top:8px}
 /* 폰: 위 한 줄, 아래 엄지 자리에 지금 할 일과 공구 */
 .go{width:100%;min-height:52px;font-size:17px;margin-top:8px;touch-action:none}
-.mb #bar{gap:2px 12px;padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px}.mb #bar h1{display:none}.mb.wk #bar .st{display:none}.mb #bar nav{margin:0;width:100%;justify-content:space-between}.mb #bar nav button{padding:8px 9px;min-height:40px}.mb #bar .st{font-size:14px}
+.mb #bar{gap:2px 12px;padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px}.mb #bar h1{display:none}.mb.wk #bar .st{display:none}.mb #home{padding:3px 9px;font-size:14px}.mb #bar nav{margin:0;width:100%;justify-content:space-between}.mb #bar nav button{padding:8px 9px;min-height:40px}.mb #bar .st{font-size:14px}
 .mb #dk{transform:none;left:8px;right:8px;width:auto;bottom:calc(66px + env(safe-area-inset-bottom,0px))}.mb #tk,.mb #ac,.mb #sub,.mb #hint [data-eq],.mb #hint [data-dm],.mb kbd{display:none!important}
 .mb #hint .n1{background:none;color:inherit}.mb #hint{display:block;width:100%;background:#fff;border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.45;position:relative;overflow:hidden}.mb #hint b{font-size:16px;padding-right:96px}.mb #hint .why{display:none}
 .mb #hint:not(.op){max-height:none}.mb #hint .bt{}.mb .hb{position:absolute;right:8px;top:6px;margin:0}.mb .hb .b{border:0;background:none;text-decoration:underline;padding:3px 6px 6px;min-height:0;line-height:1.3}.mb #hint.op .why{display:block}
@@ -127,7 +128,7 @@ select,input[type=text],input[type=number]{border:1.5px solid #97a19c;border-rad
 <body>
 <div id="ld">골목 시계방<small id="ldt">작업대를 준비하는 중</small></div>
 <canvas id="cv" aria-label="시계 작업대"></canvas>
-<div id="bar"><h1 id="nm">골목 시계방</h1><span class="st" id="cash"></span><span class="st" id="day"></span><span class="st" id="rep"></span>
+<div id="bar"><a id="home" href="../">홈</a><h1 id="nm">골목 시계방</h1><span class="st" id="cash"></span><span class="st" id="day"></span><span class="st" id="rep"></span>
 <nav><button data-v="" aria-pressed="true">작업대</button><button data-v="ord" aria-pressed="false">의뢰</button><button data-v="shop" aria-pressed="false">부품상</button><button data-v="show" aria-pressed="false">진열장</button><button data-v="man" aria-pressed="false">설명서</button><button data-v="etc" aria-pressed="false">가게</button></nav></div>
 <section id="tk"><small>수리 접수증</small><b id="tkt"></b><p id="tkq"></p><div id="spec"></div><button class="b p" id="dlv">납품하기</button></section>
 <div id="lp" hidden><div></div><span></span></div>
