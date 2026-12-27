@@ -1,6 +1,6 @@
 // 진행, 손놀림, 화면
 const $ = i => document.getElementById(i), cv = $('cv'), hud = $('hud'), hx = hud.getContext('2d'), KEY = 'mech.7', VER = 7, OLD = STEPS.filter(s => !s.body);
-let S = { i: 0, t: 0 }; try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch (e) { } if (S.snd === 0) SN.on = 0; if (S.v === 6) S.i = S.i > 0 ? STEPS.indexOf(OLD[Math.min(S.i, OLD.length) - 1]) + 1 : 0, S.v = VER; if (S.v !== VER) S = { i: 0, t: 0, v: VER, snd: S.snd }; if (S.i >= STEPS.length - 1 && S.e !== 12) S.i = STEPS.length - 1, S.done = 0; // 엔딩이 바뀌었으니 다 짠 사람도 새 엔딩을 본다
+let S = { i: 0, t: 0 }; try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch (e) { } VOL.old(S.snd === 0); delete S.snd; SN.on = VOL.v ? 1 : 0; if (S.v === 6) S.i = S.i > 0 ? STEPS.indexOf(OLD[Math.min(S.i, OLD.length) - 1]) + 1 : 0, S.v = VER; if (S.v !== VER) S = { i: 0, t: 0, v: VER }; if (S.i >= STEPS.length - 1 && S.e !== 12) S.i = STEPS.length - 1, S.done = 0; // 엔딩이 바뀌었으니 다 짠 사람도 새 엔딩을 본다
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } }, clamp = T.MathUtils.clamp, lerp = T.MathUtils.lerp, ease = t => t * t * (3 - 2 * t), damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 let W = 1, H = 1, PR = 1, now = 0, act = null, shake = 0, free = false, ui = true, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const touch = matchMedia('(pointer:coarse)').matches;
@@ -182,8 +182,8 @@ function ending() {
 }
 $('re').onclick = () => { S.i = STEPS.length - 1; S.done = 0; save(); location.reload() }; $('ph').onclick = () => { document.body.classList.add('photo'); say('화면을 누르면 돌아옵니다') };
 $('dn').onclick = () => { mach ^= 1; look(FV()); $('dn').textContent = mach ? '외신 보기' : '내 기계 보기' };
-$('rs').onclick = () => { if ($('rs').dataset.q) { localStorage.setItem(KEY, JSON.stringify({ i: 0, t: 0, snd: SN.on, v: VER })); S.stop = 1; location.reload() } else { $('rs').dataset.q = 1; $('rs').textContent = '정말 처음부터'; setTimeout(() => { delete $('rs').dataset.q; $('rs').textContent = '처음부터 다시 짜기' }, 3000) } };
-$('snd').onclick = () => { SN.on = 1 - SN.on; S.snd = SN.on; save(); sui() }; const sui = () => { $('snd').textContent = SN.on ? '소리 켬' : '소리 끔'; $('snd').setAttribute('aria-pressed', !!SN.on) }; sui();
+$('rs').onclick = () => { if ($('rs').dataset.q) { localStorage.setItem(KEY, JSON.stringify({ i: 0, t: 0, v: VER })); S.stop = 1; location.reload() } else { $('rs').dataset.q = 1; $('rs').textContent = '정말 처음부터'; setTimeout(() => { delete $('rs').dataset.q; $('rs').textContent = '처음부터 다시 짜기' }, 3000) } };
+VOL.on((v, end) => { SN.on = v ? 1 : 0; if (end && v) { SN.wake(); SN.find() } }); VOL.button($('snd'), '#14181a', '#e8ece8', '#e9c860');
 $('vw').onclick = () => { if (cine) return; const s = STEPS[S.i]; free ? look(FV()) : s && viewOf(s) && look(viewOf(s)) };
 
 const pts = new Map(); let orb = false, pin2 = 0; const zoom = k => CG.r = free ? clamp(CG.r * k, mach ? 11 : 14, mach ? 30 : W < H ? 74 : 66) : clamp(CG.r * k, 2.6, 24);
