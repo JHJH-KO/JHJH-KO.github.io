@@ -1,6 +1,6 @@
 // 소리는 모두 그때그때 합성한다
 const SN = (() => {
-  let ac, out, nb, hum; const o = { on: 1 };
+  let ac, out, nb, hum; const o = { on: 1 }, BG = .6; // 배경음 크기
   const init = () => { if (ac) { ac.state === 'suspended' && ac.resume(); return 1 } try { ac = new (window.AudioContext || webkitAudioContext)() } catch (e) { return 0 } out = ac.createDynamicsCompressor(); const g = ac.createGain(); g.gain.value = .8; out.connect(g).connect(ac.destination); nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return 1 };
   const go = () => o.on && init(), t0 = () => ac.currentTime;
   const tone = (f, d, v, { type = 'sine', to, at = 0 } = {}) => { const s = ac.createOscillator(), g = ac.createGain(), t = t0() + at; s.type = type; s.frequency.setValueAtTime(f, t); to && s.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(g).connect(out); s.start(t); s.stop(t + d + .05) };
@@ -12,7 +12,7 @@ const SN = (() => {
   const nz = (d, v, f, q = 1) => { if (!go()) return; const n = ac.sampleRate * d | 0, b = ac.createBuffer(1, n, ac.sampleRate), a = b.getChannelData(0); for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; const s = ac.createBufferSource(), g = ac.createGain(), l = ac.createBiquadFilter(); l.type = 'bandpass'; l.frequency.value = f; l.Q.value = q; g.gain.value = v; s.buffer = b; s.connect(l).connect(g).connect(ac.destination); s.start() };
   const tn = (f, d, v) => { if (!go()) return; const t = t0(), s = ac.createOscillator(), g = ac.createGain(); s.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(g).connect(ac.destination); s.start(t); s.stop(t + d) };
   o.pick = () => nz(.03, .12, 3800, 3); o.touch = () => { nz(.02, .16, 3400, 5); tn(2300, .04, .012) }; o.find = () => { nz(.016, .22, 4600, 6); tn(3100, .05, .014) };
-  o.seat = s => { const f = Math.min(4000, Math.max(1500, 4200 - s * 90)); nz(.03, .42, f, 4); nz(.012, .3, f * 1.7, 6); tn(f * .5, .07, .03) };
+  o.seat = s => { const f = Math.min(4000, Math.max(1500, 4200 - s * 90)); nz(.03, .42, f, 4); nz(.012, .3, f * 1.7, 6); tn(f * .5, .07, .03); if (!go()) return; const b = Math.max(150, 400 - s * 7); tone(b, .11, .15, { to: b * .62 }); noise(.03, .13, b * 4, { q: .9 }) }; // 은은한 톡
   o.tick = (f = 1800) => { if (!go()) return; tone(f, .05, .09, { type: 'triangle' }); noise(.02, .12, f * 2) };
   o.lock = () => { if (!go()) return; noise(.03, .5, 3200); tone(1240, .28, .14); tone(1866, .2, .07); tone(150, .14, .4, { to: 80 }) };
   o.hit = p => { if (!go()) return; noise(.035, .28, 900 + p * 2600, { q: 2 }); tone(120 + p * 130, .05, .2, { type: 'square', to: 90 }) };
@@ -20,10 +20,24 @@ const SN = (() => {
   o.spark = () => { if (!go()) return; noise(.05 + Math.random() * .05, .13, 3800 + Math.random() * 3500, { q: .7 }) };
   o.chain = () => { if (!go()) return; for (let i = 0; i < 3; i++) noise(.03, .09, 2600 + Math.random() * 2000, { q: 4, at: i * .05 + Math.random() * .02 }); tone(70, .15, .12, { type: 'triangle' }) };
   o.hiss = (v = .05) => { if (!go()) return; noise(.22, v, 5200, { q: .5 }) };
-  o.wakeup = () => { if (!go()) return; [55, 82.4, 110, 164.8, 246.9].forEach((f, i) => tone(f, 3.4 - i * .3, .17 / (1 + i * .5), { at: i * .13, to: f * 1.01 })); noise(1.8, .1, 300, { to: 2400, q: .6 }) };
-  o.bloom = () => { if (!go()) return; [55, 110, 138.6, 164.8, 220, 277.2, 329.6, 440].forEach((f, i) => tone(f, 6, .11 / (1 + i * .22), { at: i * .24, type: i < 2 ? 'triangle' : 'sine' })); noise(3, .2, 120, { to: 900, q: .4 }) };
+  o.wakeup = () => { if (!go()) return; [55, 82.4, 110, 164.8, 246.9].forEach((f, i) => tone(f, 3.4 - i * .3, .17 * BG / (1 + i * .5), { at: i * .13, to: f * 1.01 })); noise(1.8, .1 * BG, 300, { to: 2400, q: .6 }) };
+  o.bloom = () => { if (!go()) return; [55, 110, 138.6, 164.8, 220, 277.2, 329.6, 440].forEach((f, i) => tone(f, 6, .11 * BG / (1 + i * .22), { at: i * .24, type: i < 2 ? 'triangle' : 'sine' })); noise(3, .2 * BG, 120, { to: 900, q: .4 }) };
+  // 배경음악: 어긋난 낮은 울림, 바람, 멀리서 긁히는 쇠, 늘어진 오르골. 전부 직접 합성
+  let am = null, nx = 0, nb2 = 0, mi = 0; const ME = [0, 3, 1, 7, 6, 3, -1, 0, null, 8, 7, null];
+  o.amb = () => {
+    if (!ac || ac.state !== 'running') return; const t = t0(); if (!am) {
+      const g = ac.createGain(), wet = ac.createGain(), cv = ac.createConvolver(), n = ac.sampleRate * 4 | 0, b = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { y += ((Math.random() * 2 - 1) - y) * .35; d[i] = y * (1 - i / n) ** 2.6 } } cv.buffer = b; g.gain.value = 0; g.connect(ac.destination); wet.gain.value = .9; wet.connect(cv).connect(g);
+      const lf = ac.createBiquadFilter(); lf.type = 'lowpass'; lf.frequency.value = 420; lf.connect(g); [[41.2, .16, .07], [41.75, .16, .05], [58.3, .09, .09], [82.4, .06, .04], [116.5, .035, .11], [123.5, .03, .06], [174.6, .014, .08], [185, .014, .05]].forEach(([f, v, r]) => { const x = ac.createOscillator(), a = ac.createGain(), l = ac.createOscillator(), q = ac.createGain(); x.type = f < 60 ? 'triangle' : 'sine'; x.frequency.value = f; v *= f < 60 ? .22 : .42; a.gain.value = v; l.frequency.value = r; q.gain.value = v * .7; l.connect(q).connect(a.gain); x.connect(a).connect(lf); x.start(); l.start() });
+      const w = ac.createBufferSource(), wf = ac.createBiquadFilter(), wg = ac.createGain(), l = ac.createOscillator(), q = ac.createGain(); w.buffer = nb; w.loop = true; wf.type = 'bandpass'; wf.frequency.value = 420; wf.Q.value = 3; l.frequency.value = .06; q.gain.value = 190; l.connect(q).connect(wf.frequency); wg.gain.value = .035; w.connect(wf).connect(wg).connect(g); w.start(); l.start(); am = { g, wet }; nx = t + 6; nb2 = t + 3;
+    }
+    am.g.gain.setTargetAtTime(o.on ? BG : 0, t, .8); if (!o.on) return;
+    const ev = (f, to, d, v, q, noi) => { const s = noi ? ac.createBufferSource() : ac.createOscillator(), b = ac.createBiquadFilter(), g = ac.createGain(); if (noi) { s.buffer = nb; s.loop = true; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.linearRampToValueAtTime(to, t + d) } else { s.frequency.setValueAtTime(f, t); s.frequency.exponentialRampToValueAtTime(to, t + d); b.type = 'lowpass'; b.frequency.value = 2400 } g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + (noi ? d * .4 : .012)); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(b).connect(g).connect(am.wet); s.start(t); s.stop(t + d + .05) };
+    if (t > nb2) { const k = ME[mi++ % ME.length]; nb2 = t + (mi % ME.length ? 1.7 + Math.random() * .5 : 16); if (k !== null) { const f = 440 * 2 ** (k / 12) * (1 + (Math.random() - .5) * .012); ev(f, f * .994, 1.8, .05); ev(f * 2.76, f * 2.74, .5, .012) } }
+    if (t > nx) { nx = t + 11 + Math.random() * 13; const k = Math.random(); if (k < .45) { ev(620, 1050 + Math.random() * 500, 2.6, .5, 28, 1); ev(1240, 1900, 2.2, .22, 34, 1) } else if (k < .75) { ev(72, 34, 1.1, .5); ev(260, 180, .3, .35, 3, 1) } else ev(210, 330, 3.4, .5, 22, 1) }
+  };
+  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume() });
   // 기관 소리. s 회전 속도(0~1), n 달린 구역 수
   o.run = (s, n) => { if (!ac) return; if (!hum) { const g = ac.createGain(); g.gain.value = 0; g.connect(out); const os = [1, 1.5, 2.02, 4.03].map((k, i) => { const x = ac.createOscillator(), v = ac.createGain(); x.type = i ? 'sine' : 'triangle'; v.gain.value = [.5, .2, .16, .05][i]; x.connect(v).connect(g); x.start(); return [x, k] }), w = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain(), am = ac.createOscillator(), ag = ac.createGain(); w.buffer = nb; w.loop = true; f.type = 'bandpass'; f.Q.value = .8; ag.gain.value = .5; v.gain.value = .5; am.connect(ag).connect(v.gain); w.connect(f).connect(v).connect(g); w.start(); am.start(); hum = { g, os, f, am } }
-    const t = t0(); hum.g.gain.setTargetAtTime(o.on ? Math.min(1, s * 1.5) * (.08 + .018 * n) : 0, t, .12); hum.os.forEach(([x, k]) => x.frequency.setTargetAtTime((34 + 40 * s) * k, t, .1)); hum.f.frequency.setTargetAtTime(260 + 1500 * s, t, .1); hum.am.frequency.setTargetAtTime(1 + 13 * s, t, .1) };
+    const t = t0(); hum.g.gain.setTargetAtTime(o.on ? Math.min(1, s * 1.5) * (.08 + .018 * n) * BG : 0, t, .12); hum.os.forEach(([x, k]) => x.frequency.setTargetAtTime((34 + 40 * s) * k, t, .1)); hum.f.frequency.setTargetAtTime(260 + 1500 * s, t, .1); hum.am.frequency.setTargetAtTime(1 + 13 * s, t, .1) };
   return o;
 })();
