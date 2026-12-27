@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>7호 기관</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="description" content="1 m짜리 심핵에서 시작해 높이 11 m 기관을 끝까지 조립하는 메카닉 게임">
+<meta name="description" content="버려진 격납고에서 기괴한 기관을 조립하는 게임">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Orbit&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#f3efe6;--sub:#c2bfb6;--pan:rgba(12,13,15,.74);--go:#c8ff6a;--warn:#ffb054}
@@ -14,7 +14,7 @@ canvas#cv,#hud{position:fixed;inset:0;width:100%;height:100%;display:block;touch
 button,a.b{font:inherit;font-weight:600;color:inherit;background:var(--pan);border:0;border-radius:4px;min-height:44px;padding:0 15px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}button:hover,a.b:hover{background:rgba(52,55,60,.9)}
 :focus-visible{outline:3px solid var(--go);outline-offset:2px}
 #top{position:fixed;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}#top>*{pointer-events:auto}#btn{display:flex;gap:6px;margin-left:auto}
-#zn{font:400 25px/1.2 Orbit,sans-serif;text-shadow:0 1px 8px #000}#zi{display:flex;gap:4px;margin-top:9px}#zi i{width:30px;height:5px;background:rgba(255,255,255,.22);overflow:hidden}#zi i.d{background:var(--go)}#zi b{display:block;height:100%;background:var(--go)}
+#zn{font:400 25px/1.2 Orbit,sans-serif;text-shadow:0 1px 8px #000}#zi{display:flex;gap:3px;margin-top:9px}#zi i{width:16px;height:5px;background:rgba(255,255,255,.22);overflow:hidden}#zi i.d{background:var(--go)}#zi b{display:block;height:100%;background:var(--go)}
 #bot{position:fixed;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
 #bar{background:var(--pan);border-radius:4px;padding:9px 20px 10px;text-align:center;max-width:calc(100vw - 24px)}#task{font-size:19px;font-weight:600;line-height:1.35}#hint{color:var(--sub);font-size:15px}#hint:empty{display:none}
 #card{position:fixed;left:max(16px,6vw);top:24%;max-width:min(430px,86vw);opacity:0;transform:translateX(-14px);transition:.5s;pointer-events:none;text-shadow:0 1px 12px #000,0 0 3px #000}#card.on{opacity:1;transform:none}#cn{font:400 17px/1 Orbit;color:var(--go)}#ct{font:400 clamp(38px,6vw,64px)/1.15 Orbit,sans-serif;margin:8px 0 10px}#cp{margin:0;font-size:17px;line-height:1.6}
@@ -23,7 +23,7 @@ button,a.b{font:inherit;font-weight:600;color:inherit;background:var(--pan);bord
 #end label{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:10px;min-height:38px}#end input{width:100%;accent-color:var(--go);height:28px}#end div{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#end button{background:rgba(255,255,255,.1);padding:0 12px;font-size:15px}#end button:hover{background:rgba(255,255,255,.2)}
 .show #top,.show #bot,.photo #top,.photo #bot,.photo #end{display:none}
 #err{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#0c0d0f}
-@media(max-width:600px){#zn{font-size:20px}#zi i{width:17px}#btn button,#btn a{padding:0 10px;font-size:15px}#task{font-size:17px}#hint{font-size:14px}#end{width:auto;right:16px;padding:12px 14px}#end h1{font-size:23px}#end label{min-height:32px}}
+@media(max-width:600px){#zn{font-size:20px}#zi{gap:2px}#zi i{width:8px}#btn button,#btn a{padding:0 10px;font-size:15px}#task{font-size:17px}#hint{font-size:14px}#end{width:auto;right:16px;padding:12px 14px}#end h1{font-size:23px}#end label{min-height:32px}}
 @media(prefers-reduced-motion:reduce){#card{transition:none}}
 </style>
 </head>
@@ -34,9 +34,9 @@ button,a.b{font:inherit;font-weight:600;color:inherit;background:var(--pan);bord
 <div id="say" role="status"></div>
 <div id="bot"><div id="bar" aria-live="polite" hidden><div id="task"></div><div id="hint"></div></div></div>
 <section id="end" hidden><h1>7호 기관 가동 중</h1><p id="es"></p><label>속도<input id="sp" type="range" min="0" max="9" step=".1" value="5"></label><label>분해<input id="xp" type="range" min="0" max="1" step=".01" value="0"></label><label>꽃잎<input id="op" type="range" min="0" max="1" step=".01" value="1"></label><div><button id="lt">격납고 불 켜기</button><button id="ph">사진 찍기</button><button id="rs">처음부터 다시 짜기</button></div></section>
-<script>fetch("v.txt",{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();if(/^\d+$/.test(t)&&t!=="8"&&!location.search.includes("v="+t))location.replace("?v="+t)}).catch(()=>{})</script>
+<script>fetch("v.txt",{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();if(/^\d+$/.test(t)&&t!=="9"&&!location.search.includes("v="+t))location.replace("?v="+t)}).catch(()=>{})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.onerror = (m, s, l) => { window.ERR = (window.ERR || []).concat(m + ' ' + (s || '').split('/').pop() + ':' + l); if (!window.THREE || /WebGL/.test(m)) { const d = document.createElement('div'); d.id = 'err'; d.textContent = '3D 화면을 띄우지 못했습니다. 새로고침하거나 다른 브라우저로 열어 주세요.'; document.body.append(d) } };</script>
-<script src="machine.js?v=8"></script><script src="hall.js?v=8"></script><script src="sound.js?v=8"></script><script src="steps.js?v=8"></script><script src="game.js?v=8"></script>
+<script src="machine.js?v=9"></script><script src="organs.js?v=9"></script><script src="hall.js?v=9"></script><script src="sound.js?v=9"></script><script src="steps.js?v=9"></script><script src="game.js?v=9"></script>
 </body>
 </html>
