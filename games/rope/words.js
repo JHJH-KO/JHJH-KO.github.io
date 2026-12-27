@@ -1,0 +1,1 @@
+Object.assign(WORDS, { '밧줄': ['Rope Runner', 'ロープ', '飞索', 'Cuerda'], '누르고 있으면 매달리고, 놓으면 날아갑니다': ['Hold to swing, let go to fly', '押すとぶら下がり、離すと飛びます', '按住荡绳，松手飞出去', 'Mantén para colgarte, suelta para volar'], '딱!': ['Perfect!', 'ピタリ！', '完美！', '¡Justo!'], '아슬!': ['Close!', 'ギリギリ！', '好险！', '¡Uf!'], '#m': ['# m', '#m', '#米', '# m'] });
