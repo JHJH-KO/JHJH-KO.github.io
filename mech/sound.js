@@ -12,7 +12,6 @@ const SN = (() => {
   const nz = (d, v, f, q = 1) => { if (!go()) return; const n = ac.sampleRate * d | 0, b = ac.createBuffer(1, n, ac.sampleRate), a = b.getChannelData(0); for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; const s = ac.createBufferSource(), g = ac.createGain(), l = ac.createBiquadFilter(); l.type = 'bandpass'; l.frequency.value = f; l.Q.value = q; g.gain.value = v; s.buffer = b; s.connect(l).connect(g).connect(ac.destination); s.start() };
   const tn = (f, d, v) => { if (!go()) return; const t = t0(), s = ac.createOscillator(), g = ac.createGain(); s.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(g).connect(ac.destination); s.start(t); s.stop(t + d) };
   o.pick = () => nz(.03, .12, 3800, 3); o.touch = () => { nz(.02, .16, 3400, 5); tn(2300, .04, .012) }; o.find = () => { nz(.016, .22, 4600, 6); tn(3100, .05, .014) };
-  o.slide = k => nz(.09, .035 + .03 * k, 1700 + 1500 * k, 1.4);
   o.seat = s => { const f = Math.min(4000, Math.max(1500, 4200 - s * 90)); nz(.03, .42, f, 4); nz(.012, .3, f * 1.7, 6); tn(f * .5, .07, .03) };
   o.tick = (f = 1800) => { if (!go()) return; tone(f, .05, .09, { type: 'triangle' }); noise(.02, .12, f * 2) };
   o.lock = () => { if (!go()) return; noise(.03, .5, 3200); tone(1240, .28, .14); tone(1866, .2, .07); tone(150, .14, .4, { to: 80 }) };
