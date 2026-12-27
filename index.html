@@ -1,64 +1,6 @@
 <!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<title>저장소</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="브라우저에서 바로 하는 게임과 책을 모아 둔 곳">
-<meta property="og:title" content="저장소">
-<meta property="og:description" content="브라우저에서 바로 하는 게임과 책을 모아 둔 곳">
-<meta property="og:image" content="https://jhjh-ko.github.io/watch/thumb.jpg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
-<style>
-:root{--bg:#e4e8e5;--ink:#17201c;--mut:#4d5a54;--line:#17201c;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#141a17;--ink:#e9eeea;--mut:#a3b0a9;--line:#5b6a62;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans KR",sans-serif;word-break:keep-all}
-main,header{max-width:1120px;margin:auto;padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right))}
-header{padding-block:44px 22px}
-h1{font:600 clamp(40px,7vw,68px)/1.1 Hahmlet,serif;margin:0}
-header>div{flex:1;min-width:0}select{flex:none}header p{margin:8px 0 0;color:var(--mut)}
-#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:36px 28px;padding-bottom:72px}
-a{color:inherit;text-decoration:none;display:block;border-bottom:3px solid var(--line);padding-bottom:16px}
-img{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:56vh;object-fit:cover}
-h2{font:600 28px/1.2 Hahmlet,serif;margin:16px 0 4px}
-a p{margin:0;max-width:60ch}
-small{display:block;font-size:15px;color:var(--mut);margin-top:6px}
-a:hover h2,a:focus-visible h2{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
-a:focus-visible{outline:3px solid currentColor;outline-offset:6px}
-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 24px}select{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:5px;min-height:44px;padding:0 10px;cursor:pointer}select:focus-visible{outline:3px solid currentColor;outline-offset:3px}
-</style>
-<script src="langs.js?v=1"></script>
-</head>
-<body>
-<header><div><h1>저장소</h1><p>브라우저에서 바로 하는 게임과 책을 모아 둔 곳</p></div></header>
-<main id="list"></main>
-<script>
-Object.assign(WORDS, {
-  '저장소': ['Storehouse', '倉庫', '仓库', 'Almacén'], '브라우저에서 바로 하는 게임과 책을 모아 둔 곳': ['Games and books that open right in your browser', 'ブラウザですぐ遊べるゲームと本の置き場', '在浏览器里直接玩的游戏和书', 'Juegos y libros que se abren en el navegador'],
-  '시계방': ['Watch Shop', '時計店', '钟表店', 'Relojería'], '시계를 고치고 만들어 파는 시계방': ['Repair watches, build your own and sell them', '時計を直し、作って売る店', '修表、做表、卖表的小店', 'Repara relojes, crea los tuyos y véndelos'],
-  '오르골': ['Music Box', 'オルゴール', '八音盒', 'Caja de música'], '종이에 구멍을 뚫고 손잡이를 돌려 듣는 오르골': ['Punch holes in paper, turn the crank and listen', '紙に穴をあけ、ハンドルを回して聴くオルゴール', '在纸上打孔，摇动手柄来听的八音盒', 'Perfora el papel, gira la manivela y escucha'],
-  '열람실': ['Reading Room', '閲覧室', '阅览室', 'Sala de lectura'], '책을 꺼내 한 장씩 넘겨 읽는 도서관': ['Take a book off the shelf and turn its pages', '本を取り出し、一枚ずつめくって読む図書館', '取下一本书，一页页翻着读的图书馆', 'Saca un libro y pasa sus páginas una a una'],
-  '조립': ['Assembly', '組立', '组装', 'Montaje'], '기계를 조립하는 게임': ['A game about assembling a machine', '機械を組み立てるゲーム', '组装机器的游戏', 'Un juego de montar una máquina'],
-  '실험': ['Experiment', '実験', '实验', 'Experimento'], '죽지 않는 괴물을 마음껏 부수는 게임': ['Wreck a monster that cannot die', '死なない怪物を好きなだけ壊すゲーム', '尽情破坏不死怪物的游戏', 'Destroza a un monstruo que no puede morir'],
-  'PC와 폰, 저장됨': ['PC and phone, saves progress', 'PCとスマホ、自動保存', '电脑和手机，自动保存', 'PC y móvil, guarda el progreso'], 'PC와 폰, 읽던 쪽 저장됨': ['PC and phone, books in Korean', 'PCとスマホ、本は韓国語', '电脑和手机，书为韩语', 'PC y móvil, libros en coreano'], 'PC와 폰, 잔인한 표현': ['PC and phone, graphic violence, in Korean', 'PCとスマホ、残酷な表現あり、韓国語', '电脑和手机，含血腥内容，韩语', 'PC y móvil, violencia explícita, en coreano'], 'PC와 폰, 조립 저장됨': ['PC and phone, saves progress, in Korean', 'PCとスマホ、自動保存、韓国語', '电脑和手机，自动保存，韩语', 'PC y móvil, guarda el progreso, en coreano'],
-  '#일째 영업 중': ['Open for business, day #', '営業#日目', '营业第#天', 'Día # del negocio'], '#쪽까지 읽음': ['read to page #', '#ページまで読んだ', '读到第#页', 'leído hasta la página #'], '#% 조립함': ['#% assembled', '#%組み立てた', '已组装#%', '#% montado'], '다 조립함': ['Fully assembled', 'すべて組み立てた', '已全部组装', 'Montaje completo'], '만든 악보 #장': ['Tunes made: #', '作った楽譜 #枚', '已做乐谱#张', 'Melodías creadas: #']
-});
-const num = (s, n) => trs(s).replace('#', n);
-if (LNG === 'ja' || LNG === 'zh') { const [a, b] = LNG === 'ja' ? ['Shippori Mincho', 'IBM Plex Sans JP'] : ['Noto Serif SC', 'Noto Sans SC'], l = document.createElement('link'), c = document.createElement('style'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${a.replace(/ /g, '+')}:wght@600&family=${b.replace(/ /g, '+')}:wght@400;600&display=swap`; c.textContent = `body{font-family:"${b}",sans-serif;word-break:normal}h1,h2{font-family:"${a}",serif}`; document.head.append(l, c) }
-document.title = trs('저장소'); { const h = document.querySelector('header'); h.querySelector('h1').textContent = trs('저장소'); h.querySelector('p').textContent = trs('브라우저에서 바로 하는 게임과 책을 모아 둔 곳'); h.append(langPick()) }
-const GAMES = [
-  ['watch', '시계방', '시계를 고치고 만들어 파는 시계방', 'PC와 폰, 저장됨'],
-  ['orgel', '오르골', '종이에 구멍을 뚫고 손잡이를 돌려 듣는 오르골', 'PC와 폰, 저장됨'],
-  ['library', '열람실', '책을 꺼내 한 장씩 넘겨 읽는 도서관', 'PC와 폰, 읽던 쪽 저장됨'],
-  ['mech', '조립', '기계를 조립하는 게임', LNG === 'ko' ? 'PC와 폰, 저장됨' : 'PC와 폰, 조립 저장됨'],
-  ['torment', '실험', '죽지 않는 괴물을 마음껏 부수는 게임', 'PC와 폰, 잔인한 표현']
-];
-// 하던 곳이 있으면 작은 글씨로 알려 준다
-const got = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { } }, esc = s => String(s).replace(/[&<]/g, c => c === '&' ? '&amp;' : '&lt;');
-const AT = { watch: () => { const s = got('sigyebang1'); return s && s.day > 1 && num('#일째 영업 중', s.day) }, library: () => { const l = got('library.last'); return l && l.p > 1 && esc(l.t) + ' ' + num('#쪽까지 읽음', +l.p) }, mech: () => { const s = got('mech.7'); return s && s.i > 0 && (s.i >= (s.n || 1e9) ? trs('다 조립함') : s.n && num('#% 조립함', Math.floor(s.i / s.n * 100))) }, orgel: () => { const s = got('orgel.1'); return s && s.list && s.list.length && num('만든 악보 #장', s.list.length) } };
-const at = d => { try { return AT[d] && AT[d]() || '' } catch (e) { return '' } };
-list.innerHTML = GAMES.map(([d, n, t, m]) => `<a href="${d}/"><img src="${d}/thumb.jpg?3" alt="" loading="lazy" decoding="async" width="1280" height="720"><h2>${trs(n)}</h2><p>${trs(t)}</p><small>${at(d) ? `<b>${at(d)}</b>` : trs(m)}</small></a>`).join('');
-</script>
-</body>
-</html>
+<html lang="ko"><head><meta charset="utf-8"><title>저장소</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="브라우저에서 바로 하는 게임과 책을 모아 둔 곳"><meta property="og:title" content="저장소"><meta property="og:description" content="브라우저에서 바로 하는 게임과 책을 모아 둔 곳"><meta property="og:image" content="https://jhjh-ko.github.io/watch/thumb.jpg">
+<link rel="canonical" href="https://jhjh-ko.github.io/games/">
+<script>location.replace('/games/'+location.search+location.hash)</script><noscript><meta http-equiv="refresh" content="0;url=/games/"></noscript>
+<style>body{background:#e4e8e5}@media(prefers-color-scheme:dark){body{background:#141a17}}a{color:inherit}</style></head><body><a href="/games/">저장소</a></body></html>
