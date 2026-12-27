@@ -33,11 +33,11 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:6px}
 <main id="list"></main>
 <script>
 const GAMES = [
-  ['watch', '골목 시계방', '시계를 고치고 만들어 파는 시계방', 'PC와 폰, 저장됨'],
+  ['watch', '시계방', '시계를 고치고 만들어 파는 시계방', 'PC와 폰, 저장됨'],
   ['library', '열람실', '책을 꺼내 한 장씩 넘겨 읽는 도서관', 'PC와 폰, 읽던 쪽 저장됨'],
-  ['mech', '7호 기관', '용도를 모르는 기괴한 기계를 손으로 완성하는 게임', 'PC와 폰, 저장됨']
+  ['mech', '조립', '기계를 조립하는 게임', 'PC와 폰, 저장됨']
 ];
-list.innerHTML = GAMES.map(([d, n, t, m]) => `<a href="${d}/"><img src="${d}/thumb.jpg" alt=""><h2>${n}</h2><p>${t}</p><small>${m}</small></a>`).join('');
+list.innerHTML = GAMES.map(([d, n, t, m]) => `<a href="${d}/"><img src="${d}/thumb.jpg?3" alt=""><h2>${n}</h2><p>${t}</p><small>${m}</small></a>`).join('');
 </script>
 </body>
 </html>
