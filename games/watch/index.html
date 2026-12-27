@@ -105,6 +105,9 @@ select,input[type=text],input[type=number]{border:1.5px solid #97a19c;border-rad
 #ts{position:fixed;left:50%;top:calc(72px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:max-content;max-width:calc(100% - 32px)}
 #ts div{background:var(--ink);color:#fff;border-radius:4px;padding:9px 15px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.4)}#ts .bad{background:var(--red);color:#fff}
 #ld{position:fixed;inset:0;z-index:40;background:var(--gr);color:#fff;display:grid;place-content:center;text-align:center;font:700 34px var(--hd)}#ld small{font:400 16px var(--bd);display:block;margin-top:8px}
+/* 손님과 택배 장면 */
+#vs{position:fixed;inset:0;z-index:5;touch-action:none}#vx{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(var(--bh,52px) + 12px);min-height:40px;padding:7px 14px}
+#vp{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(620px,calc(100% - 20px));background:#fbfbf8;border-radius:4px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:grid;gap:10px}#vp header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}#vp header b{font:700 20px/1.25 var(--hd)}#vp p{margin:0;font-size:16px}#vp .acts{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
 /* 폰: 위 한 줄, 아래 엄지 자리에 지금 할 일과 공구 */
 .go{width:100%;min-height:52px;font-size:17px;margin-top:8px;touch-action:none}
 .mb #bar{gap:2px 12px;padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px}.mb #bar h1{display:none}.mb.wk #bar .st{display:none}.mb #home{padding:3px 9px;font-size:14px}.mb #bar nav{margin:0;width:100%;justify-content:space-between}.mb #bar nav button{padding:8px 9px;min-height:40px}.mb #bar .st{font-size:14px}
@@ -128,6 +131,7 @@ select,input[type=text],input[type=number]{border:1.5px solid #97a19c;border-rad
 <body>
 <div id="ld">골목 시계방<small id="ldt">작업대를 준비하는 중</small></div>
 <canvas id="cv" aria-label="시계 작업대"></canvas>
+<div id="vs" hidden><button id="vx" class="b">건너뛰기</button><div id="vp" aria-live="polite" hidden></div></div>
 <div id="bar"><a id="home" href="../">홈</a><h1 id="nm">골목 시계방</h1><span class="st" id="cash"></span><span class="st" id="day"></span><span class="st" id="rep"></span>
 <nav><button data-v="" aria-pressed="true">작업대</button><button data-v="ord" aria-pressed="false">의뢰</button><button data-v="shop" aria-pressed="false">부품상</button><button data-v="show" aria-pressed="false">진열장</button><button data-v="man" aria-pressed="false">설명서</button><button data-v="etc" aria-pressed="false">가게</button></nav></div>
 <section id="tk"><small>수리 접수증</small><b id="tkt"></b><p id="tkq"></p><div id="spec"></div><button class="b p" id="dlv">납품하기</button></section>
@@ -148,5 +152,6 @@ select,input[type=text],input[type=number]{border:1.5px solid #97a19c;border-rad
 <script src="cal.js"></script>
 <script src="game.js"></script>
 <script src="room.js"></script>
+<script src="shop.js"></script>
 </body>
 </html>
