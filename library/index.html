@@ -203,7 +203,7 @@ function draw() {
 function tick() {
   raf = 0; if (!fl) return; const now = performance.now(), dt = Math.min(50, now - (fl.last || now - 16)); fl.last = now;
   if (fl.mode === 'auto') { const k = Math.min(1, (now - fl.t0) / fl.ms), e = fl.soft ? 1 - (1 - k) ** 3 : k * k * (3 - 2 * k); fl.t = fl.A + (fl.B - fl.A) * e; if (k >= 1) return finish() }
-  else { fl.t += (fl.T - fl.t) * (1 - Math.exp(-dt / 55)); if (fl.mode === 'back' && Math.abs(fl.t - fl.home) < .004) { fl.ok = false; return finish() } }
+  else { fl.t += (fl.T - fl.t) * (1 - Math.exp(-dt / 55));  }
   draw(); raf = requestAnimationFrame(tick);
 }
 const run = () => raf ||= requestAnimationFrame(tick);
@@ -219,15 +219,8 @@ function hold(d) { if (!fl || fl.d !== d || fl.mode === 'auto') { if (fl) { if (
 // 어디를 잡든 잡은 자리가 커서를 따라온다. 제본 쪽을 잡으면 조금만 움직여도 다 넘어가므로 최소 폭을 둔다
 function aim(p) { if (!fl) return; const dx = p[0] - dn.p[0], u = Math.min(1, Math.max(.5, Math.abs(dn.p[0]) / W)); fl.T = one ? solve(fl.d > 0 ? W + dx * 1.5 : -W + dx * 2.2, fl.d) : solve(fl.d * u * W + dx, fl.d, u) }
 bk.onpointermove = e => {
-  if (!opened) return; const p = at(e);
-  if (dn) { dn.mv = Math.max(dn.mv, dist(p, dn.p)); dn.v = dn.v * .5 + (p[0] - dn.last[0]) * .5; dn.last = p; if (dn.mv < 6) return; if (one && !fl) hold(p[0] < dn.p[0] ? 1 : -1); aim(p); return }
-  if (one || e.pointerType !== 'mouse' || fl?.mode === 'auto') return;
-  const d = p[0] > 0 ? 1 : -1, x = Math.abs(p[0]);
-  if (x > W * .8 && x <= W && p[1] >= 0 && p[1] <= H) { if (!fl || fl.d !== d) { if (fl) { fl.ok = false; finish() } if (!start(d, 'peek')) return } fl.mode = 'peek'; fl.T = solve(p[0] - d * W * .03, d); run() }
-  else away();
+  if (!dn) return; const p = at(e); dn.mv = Math.max(dn.mv, dist(p, dn.p)); dn.v = dn.v * .5 + (p[0] - dn.last[0]) * .5; dn.last = p; if (dn.mv < 6) return; if (one && !fl) hold(p[0] < dn.p[0] ? 1 : -1); aim(p);
 };
-const away = () => { if (fl && (fl.mode === 'peek')) { fl.mode = 'back'; fl.T = fl.home; run() } };
-bk.onpointerleave = () => { if (!dn) away() };
 bk.onpointerup = bk.onpointercancel = e => {
   if (!dn) return; const { p, mv, v, t } = dn, dx = at(e)[0] - p[0]; dn = null; bk.classList.remove('grab');
   if (e.type === 'pointercancel') { if (fl) auto(false); return }
