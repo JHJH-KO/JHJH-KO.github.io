@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>7호 기관</title>
+<title>조립</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="description" content="용도를 모르는 기괴한 기계를 손으로 완성하는 게임">
+<meta name="description" content="기계를 조립하는 게임">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Orbit&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#f3efe6;--sub:#c2bfb6;--pan:rgba(12,13,15,.74);--go:#c8ff6a;--warn:#ffb054}
@@ -30,10 +30,10 @@ button,a.b{font:inherit;font-weight:600;color:inherit;background:var(--pan);bord
 <div id="top"><div id="hd"><div id="zn"></div><div id="zi" aria-hidden="true"></div></div><div id="btn"><a class="b" href="../">홈</a><button id="vw">시점</button><button id="snd"></button></div></div>
 <div id="say" role="status"></div>
 <div id="bot"><div id="bar" aria-live="polite" hidden><div id="task"></div><div id="hint"></div></div></div>
-<section id="end" hidden><h1>7호 기관</h1><p id="es"></p><div><button id="dn">외신 보기</button><button id="re">엔딩 다시 보기</button><button id="ph">사진 찍기</button><button id="rs">처음부터 다시 짜기</button></div></section>
-<script>fetch("v.txt",{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();if(/^\d+$/.test(t)&&t!=="13"&&!location.search.includes("v="+t))location.replace("?v="+t)}).catch(()=>{})</script>
+<section id="end" hidden><h1>조립</h1><p id="es"></p><div><button id="dn">외신 보기</button><button id="re">엔딩 다시 보기</button><button id="ph">사진 찍기</button><button id="rs">처음부터 다시 짜기</button></div></section>
+<script>fetch("v.txt",{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();if(/^\d+$/.test(t)&&t!=="14"&&!location.search.includes("v="+t))location.replace("?v="+t)}).catch(()=>{})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.onerror = (m, s, l) => { window.ERR = (window.ERR || []).concat(m + ' ' + (s || '').split('/').pop() + ':' + l); if (!window.THREE || /WebGL/.test(m)) { const d = document.createElement('div'); d.id = 'err'; d.textContent = '3D 화면을 띄우지 못했습니다. 새로고침하거나 다른 브라우저로 열어 주세요.'; document.body.append(d) } };</script>
-<script src="core.js?v=13"></script><script src="body.js?v=13"></script><script src="clock.js?v=13"></script><script src="rig.js?v=13"></script><script src="space.js?v=13"></script><script src="city.js?v=13"></script><script src="parts.js?v=13"></script><script src="sound.js?v=13"></script><script src="steps.js?v=13"></script><script src="game.js?v=13"></script>
+<script src="core.js?v=14"></script><script src="body.js?v=14"></script><script src="clock.js?v=14"></script><script src="rig.js?v=14"></script><script src="space.js?v=14"></script><script src="city.js?v=14"></script><script src="parts.js?v=14"></script><script src="sound.js?v=14"></script><script src="steps.js?v=14"></script><script src="game.js?v=14"></script>
 </body>
 </html>
