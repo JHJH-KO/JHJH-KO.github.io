@@ -35,7 +35,7 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:6px}
 const GAMES = [
   ['watch', '골목 시계방', '시계를 고치고 만들어 파는 시계방', 'PC와 폰, 저장됨'],
   ['library', '열람실', '책을 꺼내 한 장씩 넘겨 읽는 도서관', 'PC와 폰, 읽던 쪽 저장됨'],
-  ['mech', '7호 기관', '물에 잠긴 갱도에서 거대한 기계의 빈자리를 채우는 게임', 'PC와 폰, 저장됨']
+  ['mech', '7호 기관', '용도를 모르는 기괴한 기계를 손으로 완성하는 게임', 'PC와 폰, 저장됨']
 ];
 list.innerHTML = GAMES.map(([d, n, t, m]) => `<a href="${d}/"><img src="${d}/thumb.jpg" alt=""><h2>${n}</h2><p>${t}</p><small>${m}</small></a>`).join('');
 </script>

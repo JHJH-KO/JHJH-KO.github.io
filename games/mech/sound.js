@@ -47,6 +47,12 @@ const SN = (() => {
   o.splash = (v = 1) => { if (!go()) return; noise(2.6, .16 * v, 900, { q: .4, to: 200 }); noise(1.4, .1 * v, 3200, { q: .6, to: 900, at: .25 }); tone(48, 1.4, .3, { to: 26 }) };
   o.sect = k => { if (!go()) return; const c = (n, d, f, v = .3) => { for (let i = 0; i < n; i++) noise(.016, v, f * (i % 2 ? 1 : 1.25), { q: 5, at: .1 + i * d }) }; [() => { o.beat(2); c(20, .16, 900, .16) }, () => { PXN.forEach((n, i) => reed(ON[n] * 2, 1.1, .07, .1 + i * .38, .05)) }, () => { noise(3.4, .14, 420, { q: 6, to: 900 }); c(14, .22, 1300, .2) }, () => c(26, .2, 2300, .26), () => { c(9, .42, 1700); tone(480, 1.6, .03, { type: 'sawtooth', to: 760, at: .3 }) }, () => { c(12, .26, 800); noise(2.4, .12, 300, { q: 4, to: 700 }) }, () => { c(18, .12, 1100); tone(98, 2.6, .16, { type: 'sawtooth', to: 62 }) }][k]() };
   const PXN = [0, 3, 5, 8, 6, 7, 4, 1, 2, 0];
+  // 천둥, 울부짖음, 무너짐, 광선, 사이렌
+  o.thunder = (v = 1) => { if (!go()) return; noise(.12, .5 * v, 1800, { q: .5, to: 300 }); noise(3.4, .5 * v, 110, { type: 'lowpass', to: 45, at: .06 }); noise(1.6, .2 * v, 260, { q: .5, at: .5, to: 90 }) };
+  o.roar = (d = 5) => { if (!go()) return; for (const [f, v] of [[34, .34], [36.4, .3], [51, .2], [77, .13], [103, .08]]) tone(f * 1.5, d, v, { type: 'sawtooth', to: f }); noise(d, .4, 240, { q: 1.4, to: 90 }); noise(d * .8, .2, 700, { q: 5, to: 280, at: .15 }) };
+  o.crash = (v = 1) => { if (!go()) return; noise(2.8, .5 * v, 320, { q: .4, to: 70 }); for (let i = 0; i < 9; i++) noise(.2, .16 * v, 500 + Math.random() * 1600, { q: 2, at: Math.random() * 1.8 }); tone(58, 1.2, .5 * v, { to: 24 }) };
+  o.beam = d => { if (!go()) return; tone(41, d, .4, { type: 'sawtooth', to: 164 }); tone(82.6, d, .2, { type: 'sawtooth', to: 331 }); noise(d, .25, 200, { q: .6, to: 4200 }) };
+  o.siren = (n = 3) => { if (!go()) return; for (let i = 0; i < n; i++) { tone(310, 2.2, .05, { to: 620, at: i * 4 }); tone(620, 2.2, .05, { to: 310, at: i * 4 + 2 }) } };
   o.cloth = v => { if (!go()) return; noise(.5 * v + .1, .22 * v, 900, { q: .5, to: 2600 }); v > .8 && noise(.35, .2, 300, { q: .6, to: 120, at: .45 }) };
   o.key = () => { if (!go()) return; noise(.014, .3, 2200 + Math.random() * 900, { q: 3 }); tone(300 + Math.random() * 80, .03, .07, { to: 180 }) };
   o.dead = () => { if (!go()) return; tone(118, 2.6, .3, { type: 'sawtooth', to: 22 }); tone(240, 2.2, .12, { to: 40 }); noise(1.6, .25, 900, { to: 90, q: .6 }) };
