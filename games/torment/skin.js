@@ -1,5 +1,5 @@
 // 살갗 재질, 상처 칠하기, 찌그러짐, 절단
-const U = { uB: { value: Array.from({ length: NB * 3 }, (_, i) => new T.Vector4(i % 3 === 0 ? 1 : 0, i % 3 === 1 ? 1 : 0, i % 3 === 2 ? 1 : 0, 0)) }, uF: { value: Array.from({ length: NB }, () => new T.Vector4(99, 99, 99, 0)) }, uBase: { value: null }, uD: { value: null }, uBl: { value: 1 }, uT: { value: 0 } };
+const U = { uB: { value: Array.from({ length: NB * 3 }, (_, i) => new T.Vector4(i % 3 === 0 ? 1 : 0, i % 3 === 1 ? 1 : 0, i % 3 === 2 ? 1 : 0, 0)) }, uF: { value: Array.from({ length: NB }, () => new T.Vector4(99, 99, 99, 0)) }, uBase: { value: null }, uD: { value: null }, uBl: { value: 1 }, uT: { value: 0 }, uE: { value: Array.from({ length: NB }, () => new T.Vector4(0, 0, 0, 0)) } };
 const NZ = `float h3(vec3 p){p=fract(p*.3183099+vec3(.1,.17,.13));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+7.1;a*=.5;}return s;}
@@ -11,8 +11,8 @@ const RES = LOW ? 22400 : 45000, G = new T.BufferGeometry(), nV = MESH.VM.length
   G.setAttribute('position', attr(p, 3, 1)); G.setAttribute('normal', attr(n, 3, 1)); G.setAttribute('uv', attr(u, 2, 1)); G.setAttribute('aI', attr(i4, 4, 1)); G.setAttribute('aW', attr(w4, 4, 1)); G.setAttribute('aL', attr(L, 1, 1)); G.setAttribute('aR', attr(p.slice(), 3, 1));
   const ix = new Uint32Array(MESH.nt * 3 + RES); ix.set(MESH.NI); G.setIndex(attr(ix, 1, 1));
 }
-const SKV = `attribute vec4 aI,aW;attribute float aL;attribute vec3 aR;uniform vec4 uB[${NB * 3}];uniform vec4 uF[${NB}];varying vec4 vF;varying float vL;varying vec3 vR;varying vec2 vU;vec4 K0,K1,K2;
-void skinIt(){ivec4 j=ivec4(aI+.5);K0=vec4(0.);K1=K0;K2=K0;for(int i=0;i<4;i++){int b=j[i]*3;float w=aW[i];K0+=uB[b]*w;K1+=uB[b+1]*w;K2+=uB[b+2]*w;}vF=uF[j.x];vL=aL;vR=aR;}
+const SKV = `attribute vec4 aI,aW;attribute float aL;attribute vec3 aR;uniform vec4 uB[${NB * 3}];uniform vec4 uF[${NB}];uniform vec4 uE[${NB}];varying vec4 vF,vE;varying float vL;varying vec3 vR;varying vec2 vU;vec4 K0,K1,K2;
+void skinIt(){ivec4 j=ivec4(aI+.5);K0=vec4(0.);K1=K0;K2=K0;vE=K0;for(int i=0;i<4;i++){int b=j[i]*3;float w=aW[i];K0+=uB[b]*w;K1+=uB[b+1]*w;K2+=uB[b+2]*w;vE+=uE[j[i]]*w;}vF=uF[j.x];vL=aL;vR=aR;}
 void main(){skinIt();`, SKP = `vec4 q4=vec4(position,1.);if(vL>vF.z)q4.xyz-=normal*.022*smoothstep(0.,.08,vL-vF.z);vec3 transformed=vec3(dot(K0,q4),dot(K1,q4),dot(K2,q4));`, SKN = `vec3 objectNormal=normalize(vec3(dot(K0.xyz,normal),dot(K1.xyz,normal),dot(K2.xyz,normal)));`;
 const CUTF = `if(vL>vF.y+(vn(vR*38.)-.5)*.09)discard;float wz=vF.w>0.?fb(vR*9.)+.12:9.;if(wz<vF.w*1.15)discard;`;
 // 살 속을 그리는 공통 조각: 결 있는 근육, 지방, 뼈
@@ -22,7 +22,7 @@ function patch(m, frag) {
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('void main() {', SKV).replace('#include <beginnormal_vertex>', SKN).replace('#include <begin_vertex>', SKP + 'vU=uv;'); frag && frag(s) }; const ky = 'sk' + skN++; m.customProgramCacheKey = () => ky; return m }
 const BUMP = `vec3 bmp(vec3 n,float h){vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition),ga=cross(b,n),gb=cross(n,a);float d=dot(a,ga);vec3 g=sign(d)*(dFdx(h)*ga+dFdy(h)*gb);return normalize(abs(d)*n-g);}\n`;
 const skinM = patch(new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .5, metalness: 0, envMapIntensity: .8 }), s => {
-  s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform sampler2D uBase,uD;uniform float uBl,uT;varying vec4 vF;varying float vL;varying vec3 vR;varying vec2 vU;${NZ}${MEAT}${BUMP}float gH,gR,gW;\nvoid main(){${CUTF}`)
+  s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform sampler2D uBase,uD;uniform float uBl,uT;varying vec4 vF,vE;vec3 gE;varying float vL;varying vec3 vR;varying vec2 vU;${NZ}${MEAT}${BUMP}float gH,gR,gW;\nvoid main(){${CUTF}`)
     .replace('#include <map_fragment>', `vec4 ba=texture2D(uBase,vU),dm=texture2D(uD,vU);vec3 c=ba.rgb*ba.rgb;float nz=vn(vR*60.),n2=fb(vR*14.);
 gH=ba.a*.011;gR=mix(.62,.38,ba.a);
 float pn=step(1.33,vR.y)*step(vR.y,2.115)*step(abs(vR.x),.8),br=dm.r*(1.-pn);c=mix(c,mix(vec3(.17,.035,.12),vec3(.34,.05,.05),n2),smoothstep(.08,.8,br+(n2-.5)*.35)*.82);c=mix(c,vec3(.26,.24,.05),smoothstep(.02,.14,br)*(1.-smoothstep(.14,.36,br))*.45);
@@ -31,16 +31,20 @@ float mu=step(vF.z,vL+(nz-.5)*.07);float w=max(smoothstep(.3,.42,dm.g+(nz-.5)*.2
 c=mix(c,meat(vR,dm.g*(1.-mu)),w);gR=mix(gR,.3,w);gH-=smoothstep(.25,1.,dm.g)*.05-w*n2*.012;
 float bone=smoothstep(.93,.99,dm.g)*0.;
 gW=smoothstep(.3,.46,dm.a+(ba.a-.5)*.3+(n2-.5)*.3)*uBl;c=mix(c,mix(vec3(.085,.002,.003),vec3(.17,.005,.006),nz*.6),gW*.93);gR=mix(gR,.13,gW);gH+=gW*.004;
+float bw=smoothstep(.04,.14,dm.b)*(1.-smoothstep(.25,.5,dm.b)),bb=smoothstep(.58,.74,vn(vR*42.));c=mix(c,vec3(.3,.07,.05),bw*.6);gH+=bw*bb*.012;gR=mix(gR,.2,bw*bb);gE=vec3(0.);
+if(vE.x+vE.y+vE.z+vE.w>.01){float e5=vn(vR*5.)*.6+n2*.4,ic=smoothstep(0.,.22,vE.x*1.3-e5-.1);c=mix(c,mix(vec3(.13,.27,.37),vec3(.5,.66,.75),smoothstep(.3,.8,n2*.6+nz*.4)),ic*.82);gR=mix(gR,mix(.08,.6,nz),ic);gH+=ic*n2*.014;
+float oi=smoothstep(0.,.1,vE.y*1.25-e5-.1);c*=1.-oi*.82;gR=mix(gR,.05,oi);float ac=smoothstep(0.,.15,vE.w*1.25-e5-.1);c=mix(c,c*.6+vec3(.05,.13,.004),ac*.8);gR=mix(gR,.08,ac);
+gE=vec3(1.5,.24,.015)*smoothstep(.56,.74,vn(vR*19.+vec3(0.,-uT*.4,0.))*.6+nz*.4)*bn*vE.z+vec3(.015,.06,0.)*ac;}
 if(!gl_FrontFacing){c=meat(vR,.5);gR=.35;}c=mix(c,vec3(.05,.04,.035),clamp(vF.w*1.6,0.,1.));diffuseColor.rgb=c;`)
-    .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <normal_fragment_maps>', 'normal=bmp(normal,gH);')
+    .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gE;').replace('#include <normal_fragment_maps>', 'normal=bmp(normal,gH);')
     .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nfloat rf=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.9,.25,.2)*rf*.7;');
 });
-const capM = patch(new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .3 }), s => { s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform float uBl,uT;varying vec4 vF;varying float vL;varying vec3 vR;varying vec2 vU;${NZ}${MEAT}${BUMP}float gH,gR;\nvoid main(){float wz=vF.w>0.?fb(vR*9.)+.12:9.;if(wz<vF.w*1.15)discard;`)
+const capM = patch(new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .3 }), s => { s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform float uBl,uT;varying vec4 vF,vE;varying float vL;varying vec3 vR;varying vec2 vU;${NZ}${MEAT}${BUMP}float gH,gR;\nvoid main(){float wz=vF.w>0.?fb(vR*9.)+.12:9.;if(wz<vF.w*1.15)discard;`)
   .replace('#include <map_fragment>', `float r=vU.x,n=fb(vR*30.),n2=vn(vR*75.);r+=(n-.5)*.1;vec3 c=meat(vR,.1);c*=.5;gR=.34;gH=n*.007;
 float bd=smoothstep(.05,.0,abs(fract(n*2.6)-.5)-.1);c=mix(c,vec3(.3,.12,.09),bd*.35*smoothstep(.3,.4,r));
 float fat=smoothstep(.8,.84,r);c=mix(c,mix(vec3(.33,.21,.1),vec3(.2,.05,.035),n2*.8),fat*mix(1.,.5,1.-uBl));float sk=smoothstep(.93,.95,r);c=mix(c,vec3(.1,.035,.03),sk);
 float bo=1.-smoothstep(.27,.29,r);c=mix(c,vec3(.42,.35,.23),bo);gH+=bo*.02;float ma=1.-smoothstep(.12,.17,r);c=mix(c,vec3(.14,.012,.01)*(.6+n),ma);if(vU.y>.5){c=mix(vec3(.45,.38,.26),vec3(.16,.012,.01),smoothstep(.45,.7,n+.1));gH=n*.01;}
-c=mix(c,vec3(.1,.002,.003),smoothstep(.5,.62,n+.04)*.75*uBl*(1.-bo*.6));diffuseColor.rgb=mix(c,vec3(.05,.04,.035),clamp(vF.w*1.6,0.,1.));`)
+c=mix(c,vec3(.1,.002,.003),smoothstep(.5,.62,n+.04)*.75*uBl*(1.-bo*.6));c=mix(c,vec3(.24,.36,.44)+c*.4,smoothstep(.3,.6,vE.x)*.7);diffuseColor.rgb=mix(c,vec3(.05,.04,.035),clamp(vF.w*1.6,0.,1.));`)
   .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <normal_fragment_maps>', 'normal=bmp(normal,gH);') });
 const depM = patch(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }), s => { s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec4 vF;varying float vL;varying vec3 vR;${NZ}\nvoid main(){${CUTF}`) });
 const body = new T.Mesh(G, skinM); body.frustumCulled = false; body.castShadow = body.receiveShadow = true; body.customDepthMaterial = depM;
@@ -71,6 +75,10 @@ const toRT = (rt, m, f) => { const o = R.getRenderTarget(), ac = R.autoClear; R.
 function bake() { const c = new T.Color(), al = R.getClearAlpha(); R.getClearColor(c); R.setClearColor(0xa0a99c, .5); R.setRenderTarget(rtB); R.clear(); R.setClearColor(0, 0); R.setRenderTarget(rtD); R.clear(); R.setRenderTarget(null); R.setClearColor(c, al); toRT(rtB, pMesh, () => { for (const q of [3, 2, 1, 0]) for (let i = 0; i < (q ? 8 : 1); i++) { const t = i / 8 * TAU; bakeM.uniforms.o.value.set(Math.cos(t) * q / RTA, Math.sin(t) * q / RTA); R.render(PS, PC0) } }) }
 // k 0 멍·불처럼 번지는 것, 1 날에 벌어진 것, 2 피
 function paint(a, b, r, c, k = 0) { const u = woM.uniforms; u.a.value.copy(a); u.b.value.copy(b); u.r.value = r; u.c.value.set(...c); u.k.value = k; u.sd0.value = rnd(20); pMesh.material = woM; toRT(rtD, pMesh, () => { for (const [x, y] of LOW ? [[0, 0], [1, 1]] : [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { u.o.value.set(x / RTD, y / RTD); R.render(PS, PC0) } }) }
+// 여러 점을 한 번에
+const woN = new T.ShaderMaterial({ side: T.DoubleSide, depthTest: false, transparent: true, ...MXB, uniforms: { o: { value: new T.Vector2() }, pa: { value: Array.from({ length: 12 }, () => V(0, -9, 0)) }, r: { value: .1 }, c: { value: new T.Vector4() }, k: { value: 0 }, sd0: { value: 0 } }, vertexShader: PV, fragmentShader: `varying vec3 p;uniform vec3 pa[12];uniform float r,k,sd0;uniform vec4 c;${NZ}
+void main(){float d=9.;for(int i=0;i<12;i++)d=min(d,distance(p,pa[i]));if(d>r*2.6)discard;float n=fb(p*24.+sd0),x=d/r;float g;if(k<.5)g=smoothstep(1.25,.1,x+(n-.5)*.8);else g=smoothstep(1.,.55,x+(n-.5)*.7);gl_FragColor=c*g;}` });
+function paintN(ps, r, c, k = 0) { if (!ps.length) return; const u = woN.uniforms; for (let i = 0; i < 12; i++) ps[i] ? u.pa.value[i].copy(ps[i]) : u.pa.value[i].set(0, -9, 0); u.r.value = r; u.c.value.set(...c); u.k.value = k; u.sd0.value = rnd(20); pMesh.material = woN; toRT(rtD, pMesh, () => { for (const [x, y] of LOW ? [[0, 0]] : [[0, 0], [1, 1], [-1, -1]]) { u.o.value.set(x / RTD, y / RTD); R.render(PS, PC0) } }) }
 function healTex(r, g, b, a) { heM.uniforms.c.value.set(r / 255, g / 255, b / 255, a / 255); toRT(rtD, hMesh, () => R.render(PS, PC0)) }
 
 // ---------- 찌그러짐. 원래 꼭짓점 위에서 밀고, 겹쳐 쓴 꼭짓점에 나눠 준다
