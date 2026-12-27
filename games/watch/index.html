@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>fetch("v.txt",{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();if(/^\d+$/.test(t)&&t!=="2"&&!location.search.includes("v="+t))location.replace("?v="+t)}).catch(()=>{})</script>
 <title>시계방</title>
 <meta name="description" content="시계를 고치고 만들어 파는 시계방">
 <meta property="og:title" content="시계방">
@@ -10,9 +11,10 @@
 <meta property="og:type" content="website">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<script src="lang.js?v=2"></script>
 <style>
 /* 3D 작업대가 화면 전체, 위는 가게 간판 줄, 오른쪽은 수리 접수증, 아래는 공구 걸이 */
-:root{color-scheme:light;--gr:#12332a;--gr2:#1d4a3d;--ink:#18211d;--mut:#56635c;--pn:#fff;--ln:#cfd6d2;--soft:#eef2f0;--red:#a3262a;--ok:#1d7a4c;--hd:Hahmlet,Georgia,serif;--bd:'IBM Plex Sans KR',system-ui,sans-serif}
+:root{color-scheme:light;--gr:#12332a;--gr2:#1d4a3d;--ink:#18211d;--mut:#5d625a;--pn:#fff;--ln:#ded7c8;--soft:#f1ece1;--pap:#f7f3ea;--red:#a3262a;--ok:#1d7a4c;--hd:Hahmlet,Georgia,serif;--bd:'IBM Plex Sans KR',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:#1a1310;color:var(--ink);font:15px/1.5 var(--bd);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -80,7 +82,7 @@ body.nw #bar{gap:4px 12px}.nw #bar h1{display:none}.nw #bar nav{margin-left:auto
 #ins{position:fixed;z-index:5;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(380px,calc(100% - 32px));background:#fff;border-radius:4px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #ins b{font:700 18px var(--hd)}#ins p{margin:4px 0 0}#ins .acts{margin-top:10px}
 .bad{color:var(--red);font-weight:600}.good{color:var(--ok);font-weight:600}
-#pg{position:fixed;inset:calc(52px + env(safe-area-inset-top,0px)) 0 0;z-index:5;background:#fff;overflow:auto;padding:22px max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#pg{background:var(--pap)!important;position:fixed;inset:calc(52px + env(safe-area-inset-top,0px)) 0 0;z-index:5;background:#fff;overflow:auto;padding:22px max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 #pg>div{max-width:1080px;margin:0 auto}
 #pg h2{font:700 30px/1.15 var(--hd);margin:0 0 4px}#pg h3{font:700 20px/1.2 var(--hd);margin:28px 0 10px}
 #pg p{margin:0}
@@ -126,6 +128,18 @@ select,input[type=text],input[type=number]{border:1.5px solid #97a19c;border-rad
 .ls #dk{left:auto;right:max(8px,env(safe-area-inset-right,0px));width:252px;max-height:calc(100% - var(--bh,42px) - 76px)}.ls #mbr{left:auto;width:252px}.ls #mbr{grid-template-columns:1.5fr 1fr 1fr;}.ls #mg{display:none}.ls #mbr button{min-height:46px;font-size:14px}.ls #tg{width:min(330px,calc(100% - 276px));max-height:calc(100% - var(--bh,42px) - 14px);overflow:auto}.ls #tg canvas{height:44px}.ls #tg header,.ls #tg .n{margin-bottom:3px}.ls #tg .ps{margin:4px 0}.ls #tg label button{height:36px}.ls #tg .n{padding:3px 8px}.ls.to #tl{left:auto;width:min(420px,calc(100% - 16px));max-height:calc(100% - 120px);overflow:auto}.ls #tools{grid-template-columns:repeat(7,1fr)}.ls #tools img{height:44px}.ls #ins{left:8px;transform:none;width:min(360px,calc(100% - 276px));bottom:8px;max-height:80%}
 .ls .go{min-height:48px;font-size:15px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 카드 */
+.b{border-radius:8px}.tkc{background:#fff;border:1px solid var(--ln);border-radius:12px;box-shadow:0 1px 2px rgba(60,40,20,.06)}.tkc>footer{border-top:1px solid var(--ln)}.ph{border-radius:0}
+.it .bt{grid-column:2;justify-content:flex-start}.it .sw{grid-row:span 2;align-self:center}.it{gap:6px 14px!important}.gr{gap:12px;margin-top:14px}.it{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:10px 14px 10px 10px;grid-template-columns:72px 1fr auto}.it .sw{width:72px;height:72px;border:0;border-radius:8px;background:#e9e4d8;overflow:hidden;display:block}.it .sw img{width:100%;height:100%;object-fit:cover;display:block}.it .sw img:not([src]){visibility:hidden}
+.tabs button{background:#fff;border-radius:8px}.flow{border-radius:10px}select,input[type=text],input[type=number]{border-radius:8px;border-color:#b9b2a2}
+.cds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:14px;margin-top:18px}.cds section{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:16px 18px}#pg .cds h3{margin:0 0 8px}.cds .tabs{margin:10px 0 0}
+#md>div,#vp,#ins,#hint{border-radius:12px}#ac button,#bar nav button,#home{border-radius:8px}#tk{border-radius:0 0 8px 8px}
+#lng{width:auto;max-width:120px;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4);border-radius:8px;padding:5px 6px;font-size:14px;font-weight:600}#lng option{color:#18211d;background:#fff}
+html:not([lang=ko]) #tools button span{font-size:11px;letter-spacing:-.02em;line-height:1.75}
+#tools button{background:#e9e4d8;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.4)}#tools button:hover{background:#fff}#tools button[aria-pressed=true]{background:#fff;box-shadow:0 0 0 3px #e0a53a}#tools button[aria-pressed=true] img{opacity:1}#tools button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
+.ol li{border-color:var(--ln)}#md{backdrop-filter:blur(3px)}
+#md .rw>:last-child,#md .kv>:last-child{text-align:right}.nw #bar{gap:4px 9px!important}.nw #bar nav{gap:0}.nw #bar nav button{padding:6px 7px;font-size:14px}.nw #lng{padding:4px 2px}html:not([lang=ko]) .nw #tools button span{font-size:9.5px;padding:0 1px}.mb #bar nav{order:3;gap:0}.mb #bar nav button{padding:8px 6px;font-size:13.5px;flex:none}.mb #lng{margin-left:auto;padding:3px 2px;font-size:13px}.mb.ls #bar nav{order:0}.mb.ls #lng{margin-left:0}
+html[lang=ja]{--hd:"Shippori Mincho",Hahmlet,"Yu Mincho",serif;--bd:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",sans-serif}html[lang=zh-Hans]{--hd:"Noto Serif SC",Hahmlet,"Songti SC",serif;--bd:"Noto Sans SC","PingFang SC","Microsoft YaHei UI",sans-serif}
 </style>
 </head>
 <body>
@@ -133,7 +147,7 @@ select,input[type=text],input[type=number]{border:1.5px solid #97a19c;border-rad
 <canvas id="cv" aria-label="시계 작업대"></canvas>
 <div id="vs" hidden><button id="vx" class="b">건너뛰기</button><div id="vp" aria-live="polite" hidden></div></div>
 <div id="bar"><a id="home" href="../">홈</a><h1 id="nm">시계방</h1><span class="st" id="cash"></span><span class="st" id="day"></span><span class="st" id="rep"></span>
-<nav><button data-v="" aria-pressed="true">작업대</button><button data-v="ord" aria-pressed="false">의뢰</button><button data-v="shop" aria-pressed="false">부품상</button><button data-v="show" aria-pressed="false">진열장</button><button data-v="man" aria-pressed="false">설명서</button><button data-v="etc" aria-pressed="false">가게</button></nav></div>
+<nav><button data-v="" aria-pressed="true">작업대</button><button data-v="ord" aria-pressed="false">의뢰</button><button data-v="shop" aria-pressed="false">부품상</button><button data-v="show" aria-pressed="false">진열장</button><button data-v="man" aria-pressed="false">설명서</button><button data-v="etc" aria-pressed="false">가게</button></nav><select id="lng" data-raw aria-label="Language"></select></div>
 <section id="tk"><small>수리 접수증</small><b id="tkt"></b><p id="tkq"></p><div id="spec"></div><button class="b p" id="dlv">납품하기</button></section>
 <div id="lp" hidden><div></div><span></span></div>
 <div id="dk"><div id="ac"><button id="flip">뒤집기 <kbd>F</kbd></button><button id="wind">태엽 감기<u></u></button><button id="letd">태엽 풀기</button><button id="dtb">시간 돌리기</button><button id="tgb" data-pic><img alt=""><span>타임그래퍼</span></button><button id="wash" data-pic><img alt=""><span>세척기</span></button><button id="dem" data-pic><img alt=""><span>탈자기</span></button><button id="gd">안내 끄기</button><button id="slow">느리게 보기</button><button id="sit">제자리 <kbd>R</kbd></button></div><div id="hint"></div></div>
@@ -147,11 +161,12 @@ select,input[type=text],input[type=number]{border:1.5px solid #97a19c;border-rad
 <section id="pg" hidden><div></div></section>
 <div id="md" hidden><div></div></div><div id="ts" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="mech.js"></script>
-<script src="parts.js"></script>
-<script src="cal.js"></script>
-<script src="game.js"></script>
-<script src="room.js"></script>
-<script src="shop.js"></script>
+<script src="mech.js?v=2"></script>
+<script src="parts.js?v=2"></script>
+<script src="cal.js?v=2"></script>
+<script src="game.js?v=2"></script>
+<script src="room.js?v=2"></script>
+<script src="people.js?v=2"></script>
+<script src="shop.js?v=2"></script>
 </body>
 </html>
