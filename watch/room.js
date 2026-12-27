@@ -91,10 +91,11 @@ window.room = (() => {
   sc.background = new T.Color(0x20150d); sc.fog = new T.Fog(0x20150d, 480, 1200);
   // ---------- 움직임: 바늘은 1초마다, 추는 매 화면
   let was = 0; const still = matchMedia("(prefers-reduced-motion: reduce)"); document.fonts && document.fonts.ready.then(() => { sName = null });
-  return now => {
+  const tick = now => {
     for (const [o, x, y, nx, ny] of walls) o.visible = (cam.position.x - x) * nx + (cam.position.y - y) * ny > 4;
     if (!still.matches) for (const p of pend) p[0].rotation.z = Math.sin(now / 1000 * PI * p[2] + p[1]) * .2;
     const s = Date.now() / 1000 | 0; if (s === was) return; was = s; const n = S.brand + (/시계|워치|방$/.test(S.brand) ? '' : ' 시계방'); if (n !== sName) sign(n);
     const d = new Date(), t = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; for (const c of clocks) { const h = c.stop === undefined ? t : c.stop; c.H.rotation.z = -h / 12 * TAU; c.N.rotation.z = -h * TAU; if (c.S) c.S.rotation.z = c.stop === undefined ? -d.getSeconds() / 60 * TAU : -1 }
   };
+  tick.kit = { flat, paper, drawers, alley, signT, mantel, bell, jar, round, octa, long, cuckoo, wdD, wdM, wdL, brs, stl, crm, red, grn, blu }; return tick;
 })();
