@@ -20,7 +20,7 @@ const tr = (() => {
 })();
 if (LNG !== 'ko') {
   const F = { ja: 'Shippori+Mincho:wght@700&family=IBM+Plex+Sans+JP:wght@400;600', zh: 'Noto+Serif+SC:wght@700&family=Noto+Sans+SC:wght@400;600' }[LNG]; if (F) document.write(`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${F}&display=swap">`);
-  document.write(`<script src="lang/${LNG}.js?v=3"><\/script>`); const AT = ['aria-label', 'alt', 'title', 'placeholder'];
+  document.write(`<script src="lang/${LNG}.js?v=4"><\/script>`); const AT = ['aria-label', 'alt', 'title', 'placeholder'];
   const node = n => { if (n.nodeType === 3) { const p = n.parentElement; if (!p || /^(SCRIPT|STYLE)$/.test(p.nodeName) || p.closest('[data-raw]')) return; const v = tr(n.data); if (v !== n.data) n.data = v } else if (n.nodeType === 1) { for (const a of AT) if (n.hasAttribute(a)) { const o = n.getAttribute(a), v = tr(o); if (v !== o) n.setAttribute(a, v) } if (!n.hasAttribute('data-raw')) n.childNodes.forEach(node) } };
   new MutationObserver(l => { for (const m of l) if (m.type === 'childList') m.addedNodes.forEach(node); else node(m.target) }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: AT });
   const C = CanvasRenderingContext2D.prototype; for (const f of ['fillText', 'measureText']) { const o = C[f]; C[f] = function (t, ...a) { return o.call(this, tr(t), ...a) } }

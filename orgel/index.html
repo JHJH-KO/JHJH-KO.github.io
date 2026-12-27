@@ -28,9 +28,9 @@
 <canvas id="cv" aria-label="오르골과 악보 종이"></canvas>
 <div id="top"><a class="b" href="../">홈</a><input id="ti" maxlength="24" placeholder="제목 쓰기" aria-label="제목" autocomplete="off"><i></i><button class="b" id="bs">곡</button><button class="b" id="bl">보내기</button></div>
 <div id="lst" hidden></div><div id="nt" hidden></div><div id="say" role="status" hidden></div>
-<div id="bot"><button class="b" id="bu" disabled>되돌리기</button><button class="b" id="bw">처음으로</button><button class="b" id="ba" aria-pressed="false">자동</button><button class="b" id="bv">빠르기 보통</button></div>
-<script>fetch("v.txt",{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();if(/^\d+$/.test(t)&&t!=="1"&&!location.search.includes("v="+t))location.replace("?v="+t+location.hash)}).catch(()=>{})</script>
+<div id="bot"><button class="b" id="bu" disabled>되돌리기</button><button class="b" id="bw">처음으로</button><button class="b" id="ba" aria-pressed="false">자동</button><button class="b" id="bv">빠르기 보통</button><button class="b" id="bn">소리</button></div>
+<script>fetch("v.txt",{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();if(/^\d+$/.test(t)&&t!=="2"&&!location.search.includes("v="+t))location.replace("?v="+t+location.hash)}).catch(()=>{})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.onerror=(m,s,l)=>{window.ERR=(window.ERR||[]).concat(m+' '+(s||'').split('/').pop()+':'+l);if(!window.THREE||/WebGL/.test(m)){const d=document.createElement('div');d.id='err';d.textContent='3D 화면을 띄우지 못했습니다. 새로고침하거나 다른 브라우저로 열어 주세요.';document.body.append(d)}};</script>
-<script src="../fast.js?v=1"></script><script src="songs.js?v=1"></script><script src="sound.js?v=1"></script><script src="box.js?v=1"></script><script src="game.js?v=1"></script>
+<script src="../vol.js?v=1"></script><script src="../fast.js?v=1"></script><script src="songs.js?v=2"></script><script src="sound.js?v=2"></script><script src="box.js?v=2"></script><script src="game.js?v=2"></script>
 </body></html>
