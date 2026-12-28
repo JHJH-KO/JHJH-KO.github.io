@@ -1,6 +1,6 @@
 // 진행, 손놀림, 화면
 const $ = i => document.getElementById(i), cv = $('cv'), hud = $('hud'), hx = hud.getContext('2d'), KEY = 'mech.7', VER = 7, OLD = STEPS.filter(s => !s.body);
-let S = { i: 0, t: 0 }; try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch (e) { } VOL.old(S.snd === 0); delete S.snd; SN.on = VOL.v ? 1 : 0; if (S.v === 6) S.i = S.i > 0 ? STEPS.indexOf(OLD[Math.min(S.i, OLD.length) - 1]) + 1 : 0, S.v = VER; if (S.v !== VER) S = { i: 0, t: 0, v: VER }; if (S.i >= STEPS.length - 1 && S.e !== 12) S.i = STEPS.length - 1, S.done = 0; // 엔딩이 바뀌었으니 다 짠 사람도 새 엔딩을 본다
+let S = { i: 0, t: 0 }; try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch (e) { } VOL.old(S.snd === 0); delete S.snd; SN.on = VOL.v ? 1 : 0; if (S.v === 6) S.i = S.i > 0 ? STEPS.indexOf(OLD[Math.min(S.i, OLD.length) - 1]) + 1 : 0, S.v = VER; if (S.v !== VER) S = { i: 0, t: 0, v: VER }; if (S.inf) S.i = STEPS.length; for (const k of ['inf', 'q', 'cnt', 'z']) delete S[k]; if (S.i >= STEPS.length - 1 && S.e !== 12) S.i = STEPS.length - 1, S.done = 0; // 엔딩이 바뀌었으니 다 짠 사람도 새 엔딩을 본다
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } }, clamp = T.MathUtils.clamp, lerp = T.MathUtils.lerp, ease = t => t * t * (3 - 2 * t), damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 let W = 1, H = 1, PR = 1, now = 0, act = null, shake = 0, free = false, ui = true, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const touch = matchMedia('(pointer:coarse)').matches;
@@ -45,11 +45,7 @@ const FX = (() => {
 // ---------- 글과 단추
 let tipT = 0; const say = (s, bad) => { const e = $('say'); e.textContent = s; e.className = bad ? 'on bad' : 'on'; tipT = 2.4 };
 const zone = () => STEPS[Math.min(S.i, STEPS.length - 1)].z;
-// 엔딩 뒤: 장치 하나를 떼어 와 다시 짠다. 짤수록 내 기계가 커진다
-const PAR = AS[0].parent, z0 = z => STEPS.findIndex(s => s.z === z), asmI = z => STEPS.findIndex(s => s.z === z && s.lift && !s.body), pickZ = () => { let z; do z = Math.random() * CH.length | 0; while (z === S.z); S.z = z; S.i = z0(z) }, big = () => Math.min(2.2, 1 + (S.cnt || 0) * .1);
-function detach(z) { const g = AS[z]; PAR.add(g); g.position.set(0, OY[z], 0); g.traverse(o => { if (o.isMesh) o.castShadow = true }); secN(z).forEach(n => P[n].on = P[n].g.visible = false); LT[z].on.value = 0 }
-const more = on => { if (on) { S.inf = 1; if (S.q !== undefined) { S.i = S.q; delete S.q } else pickZ() } else { S.q = S.i; S.inf = 0; S.i = STEPS.length } save(); S.stop = 1; location.reload() };
-function head() { const z = zone(), n = STEPS.filter(s => s.z === z), k = S.i - STEPS.indexOf(n[0]); $('zn').textContent = CH[z].n + (S.inf ? ` · ${(S.cnt || 0) + 1}번째` : ''); $('zi').innerHTML = CH.map((_, i) => `<i class="${i === z ? 'c' : i < z || S.inf ? 'd' : ''}">${i === z ? `<b style="width:${k / n.length * 100}%"></b>` : ''}</i>`).join('') }
+function head() { const z = zone(), n = STEPS.filter(s => s.z === z), k = S.i - STEPS.indexOf(n[0]); $('zn').textContent = CH[z].n; $('zi').innerHTML = CH.map((_, i) => `<i class="${i < z ? 'd' : i === z ? 'c' : ''}">${i === z ? `<b style="width:${k / n.length * 100}%"></b>` : ''}</i>`).join('') }
 function line(t, h) { $('task').textContent = t || ''; $('hint').textContent = h || ''; $('bar').hidden = !t }
 const buzz = v => { try { S.snd !== 0 && navigator.vibrate && navigator.vibrate(v) } catch (e) { } };
 
@@ -186,27 +182,26 @@ const AN = [], anim = (d, f, e) => AN.push({ t: 0, d, f, e }); const after = (s,
 // lx 작업등, dk 몸의 밝기, m 안개 빛, halo 후광 등, spin 후광 회전, live 촉수, raise 촉수 듦, curl 손, lean 숙임, open 이마, gaze 시선, run 작업판 장치
 const mood = { hand: 0, hd: 0, tilt: 0, tl: 0, lens: 0, vein: 0, beam: 0, red: 0, lx: 1, l: 1, ex: 1, dk: .3, m: .5, halo: 0, spin: .12, sp: .12, live: .2, lv: .2, raise: 0, rs: 0, part: 0, pt: 0, curl: 0, cu: 0, lean: 0, ln: 0, open: 0, op: 0, gaze: 0, gz: 0, run: 0, rn: 0, lid: .9, pulse: 0, lamp: 1, lampN: 7, revK: 0 };
 function begin(first) {
-  const st = STEPS[S.i]; if (!st) return ending(); const z = st.z; AS.forEach((g, i) => g.visible = S.inf || i <= z); fogTo(FOGZ[z]); mood.dk = .55 + z * .06; mood.m = .5 + z * .08; mood.spin = z > 3 ? .5 : .08; mood.vein = z ? .25 + z * .05 : 0; mood.lens = z > 4 ? 1 : 0; mood.hand = z > 5 ? .12 : 0;
+  const st = STEPS[S.i]; if (!st) return ending(); const z = st.z; AS.forEach((g, i) => g.visible = i <= z); fogTo(FOGZ[z]); mood.dk = .55 + z * .06; mood.m = .5 + z * .08; mood.spin = z > 3 ? .5 : .08; mood.vein = z ? .25 + z * .05 : 0; mood.lens = z > 4 ? 1 : 0; mood.hand = z > 5 ? .12 : 0;
   head(); line(st.t, st.h); if (viewOf(st) && (first || st.lift || st.k !== 'place' || BN.z !== z)) look(viewOf(st), first); act = K[st.k](st);
 }
-function next() { act && act.quit(); act = null; const st = STEPS[S.i]; if (!st) return; if (S.inf && st.k === 'test') S.i = asmI(st.z); else if (S.inf && st.k === 'react') { S.cnt = (S.cnt || 0) + 1; pickZ(); detach(S.z) } else S.i++; S.p = 0; save(); begin() }
-function restore() { for (let i = 0; i < (S.inf ? STEPS.length : Math.min(S.i, STEPS.length)); i++) { const s = STEPS[i]; if (s.k !== 'place' || S.inf && s.z === S.z && i >= S.i && !s.body) continue; if (s.body) MC.show(s.u[0]); else if (s.lift) attach(s.z), LT[s.z].on.value = .7; else s.u.forEach(inst) } }
-const FV = () => mach ? (W < H ? [F, -.1, 21 * big(), -3.5 + (big() - 1) * 12, 0, 26] : [F, -.14, 19.5 * big(), -3.6 + (big() - 1) * 12, 0, 26]) : W < H ? [F, .04, 40, 13, 0, -18] : [F, .03, 65, 16, 0, -18];
+function next() { act && act.quit(); act = null; const st = STEPS[S.i]; if (!st) return; S.i++; S.p = 0; save(); begin() }
+function restore() { for (let i = 0; i < Math.min(S.i, STEPS.length); i++) { const s = STEPS[i]; if (s.k !== 'place') continue; if (s.body) MC.show(s.u[0]); else if (s.lift) attach(s.z), LT[s.z].on.value = .7; else s.u.forEach(inst) } }
+const FV = () => mach ? (W < H ? [F, -.1, 21, -3.5, 0, 26] : [F, -.14, 19.5, -3.6, 0, 26]) : W < H ? [F, .04, 40, 13, 0, -18] : [F, .03, 65, 16, 0, -18];
 const ruin = () => { goStage(cw); Object.assign(CT, { y: 0, on: 1, red: 1, rt: 1, rf: 1, rft: 1, rain: 1, spt: .15, kill: 1 }); CU.kt.value = Math.max(CU.kt.value, 40); CU.am.value = 1; mood.beam = 0; CU.bm.value = 0;
-  const s = .3 * big(); cw.add(MC); MC.scale.setScalar(s); MC.position.set(0, WY * (1 - s) + .6, 26); cMk.intensity = 13; cMr.intensity = 9 }; // 다 짠 기계는 외신 발치로 올라온다
+  const s = .3; cw.add(MC); MC.scale.setScalar(s); MC.position.set(0, WY * (1 - s) + .6, 26); cMk.intensity = 13; cMr.intensity = 9 }; // 다 짠 기계는 외신 발치로 올라온다
 let mach = 1;
 function ending() {
   S.i = STEPS.length; S.e = 12; save(); act = null; ruin(); free = true; ui = false; cine = null; BN.clear(); AS.forEach(g => g.visible = true); LT.forEach(m => { m.to = 1 }); Object.assign(mood, { lx: .5, ex: 1, dk: 1.1, m: 1, halo: 1, spin: 1, live: .8, raise: .5, curl: .75, lean: .25, open: 1, gaze: 1, lamp: 1, lampN: 7, hand: 1, tilt: 1, lens: 1, vein: 1, red: 1 }); EYES.forEach(e => e.to = 1); fogTo(.0072);
-  $('bar').hidden = true; $('hd').hidden = true; $('end').hidden = false; const m = Math.max(1, Math.round(S.t / 60)); $('es').textContent = `강림 기계, 부품 ${STEPS.filter(s => s.k === 'place' && (!s.lift || s.body)).reduce((a, s) => a + (s.body ? MC.parts(s.u[0]).length : s.u.length), 0)}개, ${m >= 60 ? (m / 60 | 0) + '시간 ' : ''}${m % 60}분${S.cnt ? `, 더 짠 장치 ${S.cnt}개` : ''}`; look(FV(), 1); SN.organ(9, 4);
+  $('bar').hidden = true; $('hd').hidden = true; $('end').hidden = false; const m = Math.max(1, Math.round(S.t / 60)); $('es').textContent = `강림 기계, 부품 ${STEPS.filter(s => s.k === 'place' && (!s.lift || s.body)).reduce((a, s) => a + (s.body ? MC.parts(s.u[0]).length : s.u.length), 0)}개, ${m >= 60 ? (m / 60 | 0) + '시간 ' : ''}${m % 60}분`; look(FV(), 1); SN.organ(9, 4);
 }
-$('mo').onclick = () => more(1); $('qt').onclick = () => more(0); $('qt').hidden = !S.inf; PAUSE.more = () => S.inf ? ['그만두기', () => more(0)] : null;
 $('re').onclick = () => { S.i = STEPS.length - 1; S.done = 0; save(); S.stop = 1; location.reload() }; $('ph').onclick = () => { document.body.classList.add('photo'); say('화면을 누르면 돌아옵니다') };
 $('dn').onclick = () => { mach ^= 1; look(FV()); $('dn').textContent = mach ? '외신 보기' : '내 기계 보기' };
 $('rs').onclick = () => { if ($('rs').dataset.q) { localStorage.setItem(KEY, JSON.stringify({ i: 0, t: 0, v: VER })); S.stop = 1; location.reload() } else { $('rs').dataset.q = 1; $('rs').textContent = '정말 처음부터'; setTimeout(() => { delete $('rs').dataset.q; $('rs').textContent = '처음부터 다시 짜기' }, 3000) } };
 VOL.on((v, end) => { SN.on = v ? 1 : 0; if (end && v) { SN.wake(); SN.find() } }); VOL.button($('snd'), '#14181a', '#e8ece8', '#e9c860');
 $('vw').onclick = () => { if (cine) return; const s = STEPS[S.i]; free ? look(FV()) : s && viewOf(s) && look(viewOf(s)) };
 
-const pts = new Map(); let orb = false, pin2 = 0; const zoom = k => act && act.fix ? 0 : CG.r = free ? clamp(CG.r * k, mach ? 11 : 14, mach ? 30 * big() : W < H ? 74 : 66) : clamp(CG.r * k, 2.6, 24);
+const pts = new Map(); let orb = false, pin2 = 0; const zoom = k => act && act.fix ? 0 : CG.r = free ? clamp(CG.r * k, mach ? 11 : 14, mach ? 30 : W < H ? 74 : 66) : clamp(CG.r * k, 2.6, 24);
 ['pointerdown', 'pointerup', 'touchend', 'keydown'].forEach(k => addEventListener(k, () => SN.on && SN.wake(), { capture: true })); // 폰은 손을 뗄 때 소리가 켜진다
 cv.onpointerdown = e => { if (document.body.classList.contains('photo')) document.body.classList.remove('photo'); pts.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId) } catch (x) { } if (pts.size === 2) { orb = false; act && act.up && act.up(); const [a, b] = [...pts.values()]; pin2 = Math.hypot(a[0] - b[0], a[1] - b[1]); return } orb = !(act && act.down && act.down(e.clientX, e.clientY)) };
 addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (p) { const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY; if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pin2) zoom(pin2 / d); pin2 = d; return } if (orb) { CG.a -= dx * (free ? .0036 : .0062); if (free) CG.a = clamp(CG.a, F - (mach ? .75 : 1.25), F + (mach ? .75 : 1.25)); CG.e = clamp(CG.e + dy * (free ? .003 : .0045), free ? -.55 : -.1, free ? .7 : 1.3); if (STEPS[S.i]) STEPS[S.i].usr = 1; return } } act && act.move && act.move(e.clientX, e.clientY) });
