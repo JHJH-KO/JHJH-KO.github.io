@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>열람실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="칸마다 꽂힌 책을 꺼내 한 장씩 넘겨 읽는 곳">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--paper:#f4efe3;--ink:#25221d;--steel:#7f8d85;--steel2:#5d6a63;--dark:#2b332f;--red:#d2492a;--navy:#17202e;--ui:"IBM Plex Sans KR",sans-serif;--hd:Hahmlet,serif;--bk:"Gowun Batang",serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--dark);color:var(--ink);font:16px/1.5 var(--ui);word-break:keep-all;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:3px solid #f0b34a;outline-offset:3px}
+
+/* 서가 */
+#room{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--steel2);transition:transform .9s cubic-bezier(.3,.7,.2,1)}
+#sign{flex:none;height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 max(20px,env(safe-area-inset-left));background:var(--steel);border-bottom:3px solid var(--dark);color:#fff}
+#sign h1{font:700 28px/1 var(--hd);margin:0}#cont{margin-left:auto;padding:10px 4px;min-height:44px;color:#fff;text-decoration:underline;text-underline-offset:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sign h1,#sign a{flex:none}#sign a{color:#fff;text-underline-offset:5px;padding:10px 0}
+#rows{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-wrap:wrap;align-content:safe space-evenly;gap:0 14px;padding:0 14px 30px;background:linear-gradient(90deg,#4d5953,#5d6a63 50%,#4d5953)}
+.bay{flex:var(--n) 1 auto;min-width:min(100%,var(--m));margin:0;padding:0}
+.bay h2{margin:0;height:46px;display:flex;align-items:center;gap:9px;font:700 18px/1 var(--hd);color:#fff}.bay h2 span{font:400 14px/1 var(--ui);color:#dbe3de}
+.shelf{display:flex;align-items:flex-end;gap:2px;position:relative;height:calc(var(--h) + 30px);padding:0 12px 14px;background:linear-gradient(90deg,rgba(0,0,0,.42),transparent 14px,transparent calc(100% - 14px),rgba(0,0,0,.42)),linear-gradient(#1d2421,#333d38 45%,#3d4842)}
+.shelf::after{content:"";position:absolute;left:-7px;right:-7px;bottom:0;height:14px;background:linear-gradient(#a3b0a8,#7f8d85 22%,#6c7a72);box-shadow:0 5px 9px rgba(0,0,0,.45)}
+.shelf .spine{flex:none;cursor:pointer;overflow:visible;transition:transform .2s;transform-origin:bottom}
+.shelf .spine:hover,.shelf .spine:focus-visible{transform:translateY(-10px);z-index:2}
+.shelf .on::before{content:"";position:absolute;z-index:1;right:22%;top:-7px;width:7px;height:24px;background:#e2b23c;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
+#tag{position:fixed;z-index:3;transform:translate(-50%,-100%);background:#fffdf4;border-radius:2px;padding:3px 11px 4px;font-weight:600;font-size:14px;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.4);pointer-events:none}#tag span{font-weight:400;margin-left:7px}
+.open #tag{visibility:hidden}
+
+/* 책 겉모습: 모든 치수는 책 높이 --h 기준 */
+.spine,.cover{background:var(--c,var(--navy));color:var(--t,#efe8d6);position:relative;overflow:hidden;display:block}
+.spine{height:var(--h);width:calc(var(--h)*var(--w,.15));border-radius:2px 2px 0 0}
+.spine::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(255,255,255,.16) 30%,transparent 62%,rgba(0,0,0,.42))}
+.spine b{position:absolute;left:0;right:0;top:12%;font:700 calc(var(--h)*.088)/1.15 var(--hd);text-align:center}.spine b span{display:block}
+.spine u{position:absolute;left:0;right:0;top:46%;height:9%;background:var(--red)}
+.spine em{position:absolute;left:9%;right:9%;bottom:8%;background:#e8e4d6;color:#26241f;font:600 calc(var(--h)*.034)/1.3 var(--ui);text-align:center;padding:4% 0;border-top:calc(var(--h)*.014) solid var(--red)}
+.spine .v{top:9%;bottom:30%;writing-mode:vertical-rl;text-orientation:upright;display:flex;align-items:center;font-size:calc(var(--h)*var(--s));line-height:1;letter-spacing:-.36em;word-spacing:-.75em;white-space:nowrap}
+.spine .a{position:absolute;left:0;right:0;bottom:6%;writing-mode:vertical-rl;text-orientation:upright;display:flex;align-items:center;font:400 calc(var(--h)*.062)/1 var(--hd);letter-spacing:-.36em}
+.spine .l{position:absolute;left:0;right:0;height:calc(var(--h)*.012);background:var(--k)}
+.cover p{position:absolute;margin:0;left:14%;bottom:9%;font:500 calc(var(--h)*.036)/1 var(--hd)}.cover .n{bottom:16%;right:8%;font-size:calc(var(--h)*var(--s));line-height:1.2}
+.cover{width:100%;height:100%;border-radius:0 3px 3px 0}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.12) 3.5%,rgba(0,0,0,.3) 6%,transparent 10%,transparent 92%,rgba(0,0,0,.2))}
+.cover b{position:absolute;left:14%;bottom:9%;font:700 calc(var(--h)*.125)/1 var(--hd)}
+.cover small{position:absolute;right:9%;bottom:10%;font:400 calc(var(--h)*.024)/1 var(--ui)}
+.cover svg{position:absolute;left:15%;top:9%;width:76%}
+
+/* 열람 책상 */
+#desk{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity .7s;background:radial-gradient(ellipse 75% 80% at 50% 42%,rgba(255,214,140,.34),transparent 70%),repeating-linear-gradient(91deg,rgba(0,0,0,.05) 0 2px,transparent 2px 9px,rgba(255,255,255,.02) 9px 11px,transparent 11px 23px),linear-gradient(#5b3d28,#3b2619)}
+.open #desk{opacity:1;pointer-events:auto}.open #room{transform:scale(1.12)}
+#read{position:fixed;inset:0;visibility:hidden}#read.on{visibility:visible}
+#book{position:absolute;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#book.grab{cursor:grabbing}
+#block{position:absolute;inset:0;box-shadow:0 18px 40px rgba(0,0,0,.5),0 3px 8px rgba(0,0,0,.4)}
+#el,#er{position:absolute;top:2px;bottom:-3px;background:repeating-linear-gradient(90deg,#d9d1be 0 1px,#b9b09b 1px 2px)}
+#stage{position:absolute;top:0;width:0;height:0}
+.pg{position:absolute;top:0;left:0;width:calc(var(--f)*var(--pw,31));height:calc(var(--f)*51)}
+.pg{background:var(--paper);font:400 var(--f)/1.75 var(--bk);color:var(--ink);transform-origin:0 0;overflow:hidden}
+.pg::after{content:"";position:absolute;inset:0;pointer-events:none}
+.pg.l::after{background:linear-gradient(270deg,rgba(60,40,15,.36),rgba(60,40,15,.1) 5%,transparent 15%)}
+.pg.r::after{background:linear-gradient(90deg,rgba(60,40,15,.36),rgba(60,40,15,.1) 5%,transparent 15%)}
+.one .pg.r::after{background:linear-gradient(90deg,rgba(60,40,15,.16),transparent 6%)}
+.tx{position:absolute;left:calc(var(--f)*2.5);width:calc(var(--f)*26);top:calc(var(--f)*3.6)}
+.tx div{white-space:pre;height:1.75em}.tx .in{padding-left:1em}.tx .j{text-align:justify;text-align-last:justify;white-space:nowrap}
+.tx .cn{font:500 1em/1.75 var(--hd);color:var(--red)}.tx .ct{font:700 1.65em/1.3 var(--hd);height:auto;margin-bottom:.9em}
+.one{--pw:28}.one .tx{left:var(--f)}
+.no{position:absolute;bottom:calc(var(--f)*1.7);font:400 calc(var(--f)*.8)/1 var(--ui);color:#6f6656}.l .no{left:calc(var(--f)*2.5)}.r .no{right:calc(var(--f)*2.5)}.one .r .no{right:var(--f)}
+.mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-family:var(--hd)}.mid b{font-size:2.8em;line-height:1.3}.mid span{font-size:1em}
+.tx .h{font:700 1.2em/1 var(--hd);height:calc(var(--f)*1.75);display:flex;align-items:center;color:#a8371d}.tx .c{text-align:center}.tx .s{text-align:center;font:400 .72em/2.43 var(--ui);height:calc(var(--f)*1.75);color:#5c5446}
+.endp{background:#2c3a4e;color:#efe8d6}
+.card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-1.5deg);width:62%;background:#efe6cd;color:#2a2823;padding:1.2em 1.3em 1.5em;font:400 .85em/1.5 var(--ui);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.card b{font:700 1.4em/1.3 var(--hd);display:block}.card p{display:flex;justify-content:space-between;margin:0;border-bottom:1px solid #a99c7c;height:1.9em;align-items:flex-end;font-variant-numeric:tabular-nums}
+.turn{position:absolute;left:calc(var(--f)*-31);top:0;width:calc(var(--f)*62);height:calc(var(--f)*51);perspective:calc(var(--f)*163.2);pointer-events:none}
+.st{position:absolute;left:50%;top:0;height:100%;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
+.one .turn{left:calc(var(--f)*-28);width:calc(var(--f)*56)}
+.fc1{position:absolute;left:0;top:0;height:100%;overflow:hidden;backface-visibility:hidden}.bk1{transform:rotateY(180deg)}.dim{position:absolute;inset:0}.blank{background:#ebe4d4}
+.sh{position:absolute;top:0;height:calc(var(--f)*51);pointer-events:none}
+
+/* 조작 */
+#ctl{position:absolute;left:0;right:0;bottom:0;height:calc(58px + env(safe-area-inset-bottom));padding:0 max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:center;gap:6px;color:#fbf3e4;opacity:0;transition:opacity .4s}
+.ready #ctl{opacity:1}
+#ctl a{color:inherit;text-decoration:none;display:grid;place-content:center}#ctl a:hover{background:rgba(255,255,255,.14)}
+#ctl a,#ctl button{min-height:44px;min-width:44px;padding:0 13px;border-radius:4px;font-weight:600;white-space:nowrap}#ctl button:hover{background:rgba(255,255,255,.14)}#ctl button:disabled{opacity:.35;cursor:default}
+#num{min-width:86px;text-align:center;font-variant-numeric:tabular-nums}
+#toc{position:fixed;inset:0 auto 0 0;width:min(350px,88vw);z-index:9;background:#fbf8ef;overflow:auto;padding:22px 22px 40px;box-shadow:0 0 40px rgba(0,0,0,.5);overscroll-behavior:contain}
+#toc header{display:flex;justify-content:space-between;align-items:center}#toc h2{font:700 24px/1.2 var(--hd);margin:0}#toc header button{padding:10px 0;text-decoration:underline;text-underline-offset:4px}
+#toc h3{font:700 17px/1.3 var(--hd);margin:22px 0 4px;color:#a8371d}
+#toc li button{width:100%;display:flex;justify-content:space-between;gap:12px;padding:8px 0;text-align:left;border-bottom:1px solid #ddd5c2}#toc li button:hover{background:#efe8d6}#toc li button[aria-current]{font-weight:600;color:#a8371d}#toc ol{list-style:none;margin:0;padding:0}
+#veil{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.35)}
+#fly{position:fixed;z-index:6;transform-style:preserve-3d;pointer-events:none}
+#fly>*{position:absolute;left:0;top:0;backface-visibility:hidden}
+#fly .fc{width:100%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;backface-visibility:visible}
+#fly .fc>*{position:absolute;inset:0;backface-visibility:hidden}#fly .bk{background:#2c3a4e;transform:rotateY(180deg)}
+#msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;background:#fffdf4;padding:14px 20px;border-radius:3px}
+@media(max-width:520px){#sign{height:62px}#sign h1{font-size:23px}#ctl{gap:0}#ctl a,#ctl button{padding:0 7px;font-size:15px;min-width:36px}#num{min-width:74px}}
+</style>
+</head>
+<body>
+<main id="room"><div id="sign"><h1>열람실</h1><button id="cont" hidden></button><a href="../">홈</a></div><div id="rows"></div><div id="tag" hidden></div></main>
+<div id="desk"></div>
+<section id="read" aria-label="책 읽기">
+<div id="book"><div id="block"><div id="el"></div><div id="er"></div></div><div id="stage"></div></div>
+<div id="ctl"><a href="../">홈</a><button id="bclose">꽂아 두기</button><button id="btoc">차례</button><button id="bprev" aria-label="이전 장">◀</button><span id="num"></span><button id="bnext" aria-label="다음 장">▶</button><button id="bsnd" aria-pressed="true">소리 켬</button></div>
+</section>
+<div id="veil" hidden></div><nav id="toc" hidden></nav><div id="msg" role="status" hidden></div>
+<script src="../vol.js?v=1"></script><script src="../fast.js?v=1"></script>
+<script>
+const $ = i => document.getElementById(i), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+// 칸: [이름, 덧붙임, 책등 색들, 글자색, 줄무늬색, 책들]. 책: [파일, 제목, 지은이, 발표한 해, 쪽 수]
+const BAYS = [
+  ['자작소설', '', ['#17202e'], '#efe8d6', '#d2492a', [['chilbun', '칠 분', '', '', 210]]],
+  ['장편소설', '', ['#5c2f28', '#2f4a3a'], '#f2e6cb', '#d9a441', [['insaeng', '인간문제', '강경애', 1934, 352], ['sangnok', '상록수', '심훈', 1935, 382]]],
+  ['시', '', ['#b8566b'], '#fff3ec', '#f7cfc6', [['jin', '진달래꽃', '김소월', 1925, 140]]],
+  ['수필', '', ['#c9b98d', '#b9c0a2', '#d1a878'], '#2c2720', '#7d4a2c', [['gwontae', '권태', '이상', 1937, 18], ['sanchon', '산촌여정', '이상', 1935, 14], ['leaf', '낙엽을 태우면서', '이효석', 1938, 6]]],
+  ['단편소설', '김유정', ['#d8b23f', '#c79a2e', '#e2c465'], '#2b2415', '#6f5312', [['sonakbi', '소낙비', '김유정', 1935, 20], ['geum', '금 따는 콩밭', '김유정', 1935, 18], ['nodaji', '노다지', '김유정', 1935, 18], ['sangol', '산골', '김유정', 1935, 20], ['manmubang', '만무방', '김유정', 1935, 36], ['bombom', '봄봄', '김유정', 1935, 18], ['gaeul', '가을', '김유정', 1936, 14], ['dongbaek', '동백꽃', '김유정', 1936, 14], ['ttaraji', '따라지', '김유정', 1937, 30], ['ttaeng', '땡볕', '김유정', 1937, 12]]],
+  ['단편소설', '현진건', ['#4a5a66', '#38474f', '#5b6b74'], '#f1ede0', '#c9d3d3', [['bincheo', '빈처', '현진건', 1921, 24], ['sul', '술 권하는 사회', '현진건', 1921, 20], ['tarakja', '타락자', '현진건', 1922, 78], ['halmeoni', '할머니의 죽음', '현진건', 1923, 18], ['unsu', '운수 좋은 날', '현진건', 1924, 18], ['bsagam', 'B사감과 러브레터', '현진건', 1925, 10], ['fire', '불', '현진건', 1925, 12], ['gohyang', '고향', '현진건', 1926, 10]]],
+  ['단편소설', '나도향', ['#7c3a3f', '#93494a', '#6a3036'], '#f6e6d8', '#e5a58d', [['haengrang', '행랑자식', '나도향', 1923, 26], ['jeoncha', '전차 차장의 일기 몇 절', '나도향', 1924, 16], ['mulle', '물레방아', '나도향', 1925, 24], ['ppong', '뽕', '나도향', 1925, 26], ['jihyeong', '지형근', '나도향', 1926, 58]]],
+  ['단편소설', '이상', ['#26262a', '#34343a'], '#f1ede0', '#d2492a', [['nalgae', '날개', '이상', 1936, 34], ['bongbyeol', '봉별기', '이상', 1936, 12], ['jongsaeng', '종생기', '이상', 1937, 30], ['silhwa', '실화', '이상', 1939, 18]]],
+  ['단편소설', '이효석', ['#dfe3da', '#c8d3cb', '#eceade'], '#28332d', '#5f8570', [['city', '도시와 유령', '이효석', 1928, 22], ['pig', '돈', '이효석', 1933, 10], ['san', '산', '이효석', 1936, 12], ['deul', '들', '이효석', 1936, 24], ['memil', '메밀꽃 필 무렵', '이효석', 1936, 14], ['rose', '장미 병들다', '이효석', 1938, 28]]],
+  ['단편소설', '최서해', ['#a8452a', '#8d3821', '#b85a37'], '#fbeedb', '#f0bf7a', [['goguk', '고국', '최서해', 1924, 10], ['talchul', '탈출기', '최서해', 1925, 16], ['bakdol', '박돌의 죽음', '최서해', 1925, 22], ['keunmul', '큰물 진 뒤', '최서해', 1925, 22], ['hongyeom', '홍염', '최서해', 1927, 28]]],
+  ['단편소설', '김동인', ['#3d5a45', '#4e6c53', '#2f4a3a'], '#f0ecd9', '#b9cf9c', [['bae', '배따라기', '김동인', 1921, 24], ['taehyeong', '태형', '김동인', 1922, 24], ['gamja', '감자', '김동인', 1925, 14], ['sonata', '광염 소나타', '김동인', 1930, 32]]],
+  ['단편소설', '강경애, 나혜석, 백신애, 신채호, 조명희', ['#5a4a6b', '#6d5a74', '#47506e', '#73637a'], '#f3ecf0', '#cdb7d6', [['dreamsky', '꿈하늘', '신채호', 1916, 50], ['gyeonghui', '경희', '나혜석', 1918, 38], ['nakdong', '낙동강', '조명희', 1927, 22], ['yong', '용과 용의 대격전', '신채호', 1928, 30], ['sogeum', '소금', '강경애', 1934, 60], ['kkeorae', '꺼래이', '백신애', 1934, 28], ['jeokbin', '적빈', '백신애', 1934, 18], ['wongo', '원고료 이백원', '강경애', 1935, 14], ['jiha', '지하촌', '강경애', 1936, 50]]]
+];
+const BOOKS = {}; BAYS.forEach(([bay, , C, t, k, L]) => L.forEach(([id, n, a, y, p], i) => BOOKS[id] = { id, t: n, a, y, own: !a, src: `books/${id}.txt`, call: a ? [a, y + '년'] : ['813.7', '칠48'], c: C[i % C.length], tc: t, k, w: a ? .13 + Math.min(.1, p / 3800) : .16, h: a ? .86 + (id.charCodeAt(1) * 7 + id.length * 5) % 13 / 100 : 1 }));
+let BOOK = BOOKS.chilbun, mem = {};
+const get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { } }, set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } };
+const save = () => { set('library.' + BOOK.id, mem); set('library.last', { id: BOOK.id, t: BOOK.t, p: mem.p, n: N }) };
+// 마지막에 읽던 책을 바로 펴는 단추
+const cont = () => { const l = get('library.last'), b = $('cont'); b.hidden = !(l && BOOKS[l.id] && l.p > 1); if (!b.hidden) { b.textContent = l.t + ' 이어 읽기'; b.onclick = () => { const e = $('rows').querySelector(`[data-b="${l.id}"]`); e.scrollIntoView({ block: 'center', inline: 'center' }); e.click() } } };
+
+// ---------- 책 겉모습
+const wedge = (() => { const p = m => { const a = m / 60 * 2 * Math.PI; return [50 + 43 * Math.sin(a), 50 - 43 * Math.cos(a)] }, [x, y] = p(53);
+  let s = ''; for (let i = 0; i < 60; i++) { const a = i / 60 * 2 * Math.PI, r = i % 5 ? 46 : 44; s += `M${50 + r * Math.sin(a)} ${50 - r * Math.cos(a)}L${50 + 48 * Math.sin(a)} ${50 - 48 * Math.cos(a)}` }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${s}" stroke="#efe8d6" stroke-width=".7"/><path d="M50 50L${x} ${y}A43 43 0 0 1 50 7Z" fill="#d2492a"/><path d="M50 50L${x} ${y}" stroke="#efe8d6" stroke-width="1.6"/><circle cx="50" cy="50" r="1.8" fill="#efe8d6"/></svg>` })();
+const look = b => `--c:${b.c};--t:${b.tc};--k:${b.k};--w:${b.w}`, vs = (b, m, r) => Math.min(m, r / [...b.t].length).toFixed(4);
+const spine = b => b.own ? `<b>${[...b.t.replace(' ', '')].map(c => `<span>${c}</span>`).join('')}</b><u></u><em>${b.call.join('<br>')}</em>` : `<i class="l" style="top:4%"></i><i class="l" style="top:5.8%"></i><b class="v" style="--s:${vs(b, .088, .52)}">${b.t}</b><i class="l" style="bottom:27%"></i><span class="a">${b.a}</span>`;
+// 표지 그림: 지은이마다 고른 무늬를 책마다 다르게 놓는다
+const motif = b => { let s = [...b.id].reduce((a, c) => a * 31 + c.charCodeAt(0) & 65535, 7) + 1; const R = () => (s = s * 16807 % 2147483647) / 2147483647, k = b.k, o = []; R(); R(); const m = s % 4;
+  if (m === 0) for (let i = 0; i < 9; i++) o.push(`<path d="M0 ${22 + i * 8}Q25 ${10 + i * 8 + R() * 16} 50 ${22 + i * 8}T100 ${22 + i * 8}" fill="none" stroke="${k}" stroke-width="${.8 + i * .28}"/>`);
+  else if (m === 1) { const x = 30 + R() * 40; o.push(`<circle cx="${x}" cy="38" r="21" fill="${k}"/>`); for (let i = 0; i < 6; i++) o.push(`<path d="M0 ${64 + i * 6}H100" stroke="${k}" stroke-width="${.7 + i * .5}"/>`) }
+  else if (m === 2) for (let i = 0; i < 15; i++) { const x = 4 + i * 6.6, y = 12 + R() * 45; o.push(`<path d="M${x} ${y}V94" stroke="${k}" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="${1.8 + R() * 2.4}" fill="${k}"/>`) }
+  else for (let i = 0; i < 5; i++) o.push(`<path d="M${-10 + i * 5} 95L${18 + i * 14 + R() * 10} ${20 + i * 12}L${95 + i * 6} 95Z" fill="${k}" opacity="${.28 + i * .15}"/>`);
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${o.join('')}</svg>` };
+const cover = b => `<div class="cover" style="${look(b)}">` + (b.own ? `${wedge}<b>${b.t}</b><small>장편소설</small>` : `${motif(b)}<b class="n" style="--s:${Math.min(.105, .5 / Math.max(...b.t.split(' ').map(x => x.length), 4.5)).toFixed(3)}">${b.t}</b><p>${b.a}</p>`) + `</div>`;
+
+// ---------- 서가. 칸마다 이름표를 달고 읽을 수 있는 책만 꽂는다
+function shelves() {
+  let h = innerWidth < 700 ? 200 : 310; const R = $('rows'); do draw1(h); while (innerWidth >= 700 && R.scrollHeight > R.clientHeight && (h -= 10) >= 190);
+}
+function draw1(h) {
+  $('rows').style.setProperty('--h', h + 'px');
+  $('rows').innerHTML = BAYS.map(([n, sub, , , , L]) => { const m = L.reduce((s, x) => s + h * BOOKS[x[0]].w * BOOKS[x[0]].h + 2, 34) | 0; return `<section class="bay" style="--n:${m};--m:${Math.max(150, m)}px"><h2>${n}${sub ? `<span>${sub}</span>` : ''}</h2><div class="shelf">${L.map(([id]) => { const b = BOOKS[id]; return `<button class="spine${get('library.' + id)?.p > 1 ? ' on' : ''}" data-b="${id}" style="${look(b)};--h:${h * b.h | 0}px" aria-label="${b.t}${b.a ? ', ' + b.a : ''} 꺼내 읽기">${spine(b)}</button>` }).join('')}</div></section>` }).join('');
+}
+const pull = () => $('rows').querySelector(`[data-b="${BOOK.id}"]`);
+function tag(e) { const el = e?.target.closest?.('[data-b]'), g = $('tag'); g.hidden = !el; if (!el) return; const b = BOOKS[el.dataset.b], r = el.getBoundingClientRect(); g.innerHTML = `${b.t}<span>${b.a ? b.a + ', ' : ''}${el.classList.contains('on') ? '이어 읽기' : '꺼내 읽기'}</span>`; const w = g.offsetWidth / 2 + 6; g.style.left = Math.max(w, Math.min(innerWidth - w, r.left + r.width / 2)) + 'px'; g.style.top = Math.max(34, r.top - (el.matches(':hover') ? 4 : 12)) + 'px' }
+$('rows').onpointerover = e => e.pointerType === 'mouse' && tag(e); $('rows').onpointerleave = $('rows').onscroll = $('rows').onfocusout = () => tag(); $('rows').onfocusin = e => e.target.matches(':focus-visible') && tag(e);
+$('rows').onclick = e => { const el = e.target.closest('[data-b]'); if (!el || busy) return; tag(); BOOK = BOOKS[el.dataset.b]; mem = get('library.' + BOOK.id) || {}; openBook() };
+
+// ---------- 본문. 줄바꿈과 들여쓰기는 원고의 조판을 그대로 따른다
+let PG = [], TOC = [], N = 0;
+const isHead = t => /^\s*\d+부?\n/.test(t), meas = document.createElement('canvas').getContext('2d');
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const TEXT = {};
+async function load() {
+  const b = BOOK; let t = TEXT[b.id]; if (!t) { const r = await fetch(b.src); if (!r.ok) throw 0; t = TEXT[b.id] = await r.text() }
+  PG = t.split('\f'); N = PG.length; TOC = [];
+  PG.forEach((t, i) => { if (!b.own) return t.split('\n').forEach(s => s[0] === '#' && TOC.push({ n: '', t: s.slice(1), p: i + 1 })); const l = t.split('\n').map(s => s.trim()).filter(Boolean); if (/^\d+부$/.test(l[0]) && l.length === 2) TOC.push({ part: 1, n: l[0], t: l[1], p: i + 1 }); else if (/^\d+$/.test(l[0])) TOC.push({ n: l[0], t: l[1], p: i + 1 }) });
+  $('btoc').hidden = TOC.length < 2;
+}
+function fit(l, ind) { const w = meas.measureText(l).width / 100, max = 26 - (ind ? 1 : 0); return w > max ? `letter-spacing:${((max - w) / l.length - .001).toFixed(4)}em` : '' }
+function inner(n) {
+  if (n < 1) { const d = (mem.log || []).slice(-6); return `<div class="card"><b>${BOOK.t}</b>${BOOK.call.join(' ')}<p><span>꺼낸 날</span></p>${Array.from({ length: 6 }, (_, i) => `<p>${d[i] || ''}</p>`).join('')}</div>` }
+  if (n > N) return '';
+  const t = PG[n - 1], L = t.split('\n'), no = `<span class="no">${n}</span>`;
+  if (!BOOK.own) return free(n, L, PG[n] || '', no);
+  if (n === 1 || (/^\s*\d+부\n/.test(t) && L.filter(Boolean).length === 2)) { const a = L.map(s => s.trim()).filter(Boolean); return `<div class="mid">${n === 1 ? `<b>${a[0]}</b><span>${a[1]}</span>` : `<span>${a[0]}</span><b>${a[1]}</b>`}</div>` }
+  const nx = PG[n] || ''; let hd = '', body = L;
+  if (/^\s*\d+$/.test(L[0])) { const i = L.findIndex((s, k) => k && s.trim()); hd = `<div class="cn">${L[0].trim()}</div><div class="ct">${esc(L[i].trim())}</div>`; body = L.slice(i + 1); while (body[0] === '') body.shift() }
+  const list = n < TOC[0].p; meas.font = '100px "Gowun Batang"';
+  return `<div class="tx">${hd}${body.map((s, i) => { const ind = s[0] === ' ', q = i + 1 < body.length ? body[i + 1] : isHead(nx) ? '' : nx, j = !list && s && q && q[0] !== ' ' && q[0] !== '\n', x = s.trim(); return `<div class="${ind ? 'in ' : ''}${j ? 'j' : ''}" style="${fit(x, ind)}${list && /^\d부/.test(x) ? ';font-weight:700' : ''}">${esc(x)}</div>` }).join('')}</div>${no}`;
+}
+// 공개 책의 줄머리 표시: # 장 제목, @ 가운데, % 시 한 줄, ~ 작은 글씨, 빈칸 하나는 새 단락
+function free(n, L, nx, no) {
+  if (n === 1) return `<div class="mid"><b style="font-size:${Math.min(2.8, 24 / BOOK.t.length).toFixed(2)}em">${L[0]}</b><span style="margin-top:.8em">${L[1]}</span></div>`;
+  if (L.join('') === '') return '';
+  meas.font = '100px "Gowun Batang"'; const flow = s => s && !/^[ #@%~\n]/.test(s);
+  return `<div class="tx">${L.map((s, i) => { const k = '#@%~'.indexOf(s[0] || '!'); if (k >= 0) return `<div class="${['h', 'c', '', 's'][k]}">${esc(s.slice(1))}</div>`; const ind = s[0] === ' ', x = s.trim(); return `<div class="${ind ? 'in ' : ''}${s && flow(i + 1 < L.length ? L[i + 1] : nx) ? 'j' : ''}" style="${fit(x, ind)}">${esc(x)}</div>` }).join('')}</div>${L.some(s => s[0] === '~') ? '' : no}`;
+}
+function page(n, side) { const e = document.createElement('div'); e.className = `pg ${side}${n < 1 || n > N ? ' endp' : ''}`; e.innerHTML = n === null ? '' : inner(n); return e }
+const warm = n => { const s = PG.slice(Math.max(0, n - 5), n + 6).join(''); return s ? document.fonts.load('16px "Gowun Batang"', s).catch(() => 0) : 0 };
+
+// ---------- 화면 배치
+let one = false, F = 10, W = 310, H = 510, pos = 1;
+function size() {
+  const w = innerWidth, h = innerHeight - 64; one = w < 760 && h > w && (matchMedia('(pointer:coarse)').matches || /Mobile/.test(navigator.userAgent));
+  F = Math.floor(Math.min((h - (one ? 16 : 34)) / 51, (w - (one ? 12 : w < 1000 ? 26 : 70)) / (one ? 28 : 62)) * 20) / 20; W = F * (one ? 28 : 31); H = F * 51;
+  const b = $('book'), bw = one ? W : 2 * W; document.body.classList.toggle('one', one);
+  document.documentElement.style.setProperty('--f', F + 'px');
+  Object.assign(b.style, { width: bw + 'px', height: H + 'px', left: (w - bw) / 2 + 'px', top: Math.max(6, (h - H) / 2) + 'px' });
+  $('stage').style.left = (one ? 0 : W) + 'px';
+}
+const put = (e, x) => { e.style.left = x + 'px'; return e };
+const first = () => one ? pos : pos & ~1, canGo = d => one ? pos + d >= 1 && pos + d <= N : first() + 2 * d >= 0 && first() + 2 * d <= N;
+function render() {
+  const st = $('stage'); st.textContent = '';
+  if (one) st.append(page(pos, 'r')); else { const k = first(); st.append(put(page(k, 'l'), -W), page(k + 1, 'r')) }
+  const q = pos / N; $('el').style.cssText = one ? 'display:none' : `right:100%;width:${2 + 9 * q}px`; $('er').style.cssText = `left:100%;width:${one ? 3 : 2 + 9 * (1 - q)}px`;
+  $('num').textContent = `${Math.max(1, Math.min(N, pos))} / ${N}`; $('bprev').disabled = !canGo(-1); $('bnext').disabled = !canGo(1);
+}
+function go(p) { pos = Math.max(1, Math.min(N, p)); mem.p = pos; save(); render(); warm(pos).then?.(() => { if (!fl) render() }) }
+
+// ---------- 종이 넘김. 한 장을 세로 띠로 나눠 둥글게 휘고, 잡은 끝이 커서를 따라오게 한다. t 0은 오른쪽, 1은 왼쪽에 누운 상태
+let fl = null, raf = 0;
+const NS = FAST.weak ? 10 : FAST.phone ? 14 : 18, BEND = 1.75, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const ang = (t, u, d) => Math.PI * t + d * BEND * Math.sin(Math.PI * t) * (u - .5);
+function tip(t, d, u = 1) { let x = 0, z = 0; for (let i = 0; i < NS * u; i++) { const a = ang(t, (i + .5) / NS, d); x += Math.cos(a) * W / NS; z += Math.sin(a) * W / NS } const D = H * 3.2; return x * D / (D - z) }
+function solve(x, d, u) { let a = 0, b = 1; for (let i = 0; i < 18; i++) { const m = (a + b) / 2; tip(m, d, u) > x ? a = m : b = m } return (a + b) / 2 }
+function start(d, mode) {
+  if (fl) finish(); if (!canGo(d)) return null;
+  const st = $('stage'), k = first(), el = c => { const e = document.createElement('div'); e.className = c; return e };
+  // 왼쪽에 깔린 쪽, 오른쪽에 깔린 쪽, 넘어가는 종이의 앞과 뒤
+  const [L, R, A, B] = one ? (d > 0 ? [null, pos + 1, pos, null] : [null, pos, pos - 1, null]) : d > 0 ? [k, k + 3, k + 1, k + 2] : [k - 2, k + 1, k - 1, k];
+  st.textContent = ''; const sl = el('sh'), sr = el('sh'), tn = el('turn'), seg = W / NS, fa = page(A, 'r'), fb = one ? el('pg l blank') : page(B, 'l'), S = [];
+  if (!one) st.append(put(page(L, 'l'), -W)); st.append(page(R, 'r'), sl, sr, tn);
+  for (let i = 0; i < NS; i++) {
+    const s = el('st'), f = el('fc1'), b = el('fc1 bk1'), i1 = el('dim'), i2 = el('dim'), wd = seg + (i < NS - 1 ? 3 : 0); s.style.width = f.style.width = b.style.width = wd + 'px';
+    f.append(put(fa.cloneNode(true), -i * seg), i1); b.append(put(fb.cloneNode(true), -(W - i * seg - wd)), i2); s.append(f, b); tn.append(s); S.push([s, i1, i2]);
+  }
+  const t = d > 0 ? 0 : 1; fl = { d, t, T: t, home: t, goal: 1 - t, S, sl, sr, mode }; draw(); return fl;
+}
+function draw() {
+  const { t, d, S, sl, sr } = fl, seg = W / NS, up = Math.sin(Math.PI * t); let x = 0, z = .5;
+  S.forEach(([s, i1, i2], i) => {
+    const a = ang(t, (i + .5) / NS, d), c = Math.cos(a), q = Math.sin(a); s.style.transform = `translate3d(${x}px,0,${z}px) rotateY(${-a}rad)`; x += c * seg; z += q * seg;
+    // 빛은 왼쪽 위에서 온다
+    const g = (v, k) => v > 0 ? `rgba(45,28,8,${(v * k).toFixed(3)})` : `rgba(255,255,255,${(-v * .5).toFixed(3)})`, at = (u, f) => { const b = ang(t, u, d), c = Math.cos(b), q = Math.sin(b); return f ? g((1 - c) * .5 + q * .12, .5) : g((1 + c) * .5 - q * .16, .55) }, u = i / NS, v = u + 1 / NS;
+    i1.style.background = `linear-gradient(90deg,${at(u, 1)},${at(v, 1)})`; i2.style.background = `linear-gradient(270deg,${at(u, 0)},${at(v, 0)})`;
+  });
+  const w = Math.min(W, Math.abs(tip(t, d)) + W * .1 * up);
+  sr.style.cssText = `left:0;width:${W}px;background:linear-gradient(90deg,rgba(35,20,5,${.42 * up}),rgba(35,20,5,${.2 * up}) ${x > 0 ? w / W * 82 : 8}%,transparent ${x > 0 ? Math.min(130, w / W * 108) : 34}%)`;
+  sl.style.cssText = one ? 'display:none' : `left:${-W}px;width:${W}px;background:linear-gradient(270deg,rgba(35,20,5,${.36 * up}),rgba(35,20,5,${.18 * up}) ${x < 0 ? w / W * 82 : 5}%,transparent ${x < 0 ? Math.min(130, w / W * 108) : 22}%)`;
+}
+function tick() {
+  raf = 0; if (!fl) return; const now = performance.now(), dt = Math.min(50, now - (fl.last || now - 16)); fl.last = now;
+  if (fl.mode === 'auto') { const k = Math.min(1, (now - fl.t0) / fl.ms), e = fl.soft ? 1 - (1 - k) ** 3 : k * k * (3 - 2 * k); fl.t = fl.A + (fl.B - fl.A) * e; if (k >= 1) return finish() }
+  else { fl.t += (fl.T - fl.t) * (1 - Math.exp(-dt / 55));  }
+  draw(); raf = requestAnimationFrame(tick);
+}
+const run = () => raf ||= requestAnimationFrame(tick);
+function auto(ok) { const B = ok ? fl.goal : fl.home, D = Math.abs(B - fl.t); Object.assign(fl, { soft: D < .93, mode: 'auto', ok, A: fl.t, B, t0: performance.now(), ms: calm ? 1 : 250 + 700 * D }); if (ok) rustle(); run() }
+function finish() { cancelAnimationFrame(raf); raf = 0; const { ok, d } = fl; fl = null; if (ok) go(one ? pos + d : Math.max(1, first() + 2 * d)); else render() }
+function turn(d) { if (fl && fl.mode !== 'auto' && fl.d === d) return auto(true); if (fl) { if (fl.mode !== 'auto') fl.ok = false; finish() } if (start(d, 'auto')) auto(true) }
+
+// ---------- 마우스와 손가락
+let dn = null; const bk = $('book');
+const at = e => { const r = bk.getBoundingClientRect(); return [e.clientX - r.left - (one ? 0 : W), e.clientY - r.top] };
+bk.onpointerdown = e => { if (e.button || !opened) return; if (fl?.mode === 'auto') finish(); const p = at(e); dn = { p, t: performance.now(), mv: 0, last: p, v: 0 }; bk.setPointerCapture(e.pointerId); bk.classList.add('grab'); if (!one) hold(p[0] > 0 ? 1 : -1) };
+function hold(d) { if (!fl || fl.d !== d || fl.mode === 'auto') { if (fl) { if (fl.mode !== 'auto') fl.ok = false; finish() } if (!start(d, 'drag')) return } fl.mode = 'drag'; run() }
+// 어디를 잡든 잡은 자리가 커서를 따라온다. 제본 쪽을 잡으면 조금만 움직여도 다 넘어가므로 최소 폭을 둔다
+function aim(p) { if (!fl) return; const dx = p[0] - dn.p[0], u = Math.min(1, Math.max(.5, Math.abs(dn.p[0]) / W)); fl.T = one ? solve(fl.d > 0 ? W + dx * 1.5 : -W + dx * 2.2, fl.d) : solve(fl.d * u * W + dx, fl.d, u) }
+bk.onpointermove = e => {
+  if (!dn) return; const p = at(e); dn.mv = Math.max(dn.mv, dist(p, dn.p)); dn.v = dn.v * .5 + (p[0] - dn.last[0]) * .5; dn.last = p; if (dn.mv < 6) return; if (one && !fl) hold(p[0] < dn.p[0] ? 1 : -1); aim(p);
+};
+bk.onpointerup = bk.onpointercancel = e => {
+  if (!dn) return; const { p, mv, v, t } = dn, dx = at(e)[0] - p[0]; dn = null; bk.classList.remove('grab');
+  if (e.type === 'pointercancel') { if (fl) auto(false); return }
+  if (mv < 6) { if (one) turn(p[0] < W * .3 ? -1 : 1); else if (fl) auto(performance.now() - t < 450); return }
+  if (!fl) return; const f = -fl.d, far = Math.abs(fl.T - fl.home);
+  auto(v * f < -4 ? false : v * f > 4 || (one ? dx * f > W * .22 : far > .42));
+};
+$('bprev').onclick = () => turn(-1); $('bnext').onclick = () => turn(1);
+
+// ---------- 종이 소리
+VOL.old((get('library.snd') ?? get('library.chilbun')?.snd) === 0); let ac; const snd = () => VOL.v > 0;
+function rustle() { if (!snd() || calm) return; try { ac ||= new AudioContext(); ac.resume(); const n = ac.sampleRate * .42 | 0, b = ac.createBuffer(1, n, ac.sampleRate), c = b.getChannelData(0); let g = 0; for (let i = 0; i < n; i++) { const t = i / n; if (Math.random() < .004) g = .4 + Math.random() * .6; g *= .9985; c[i] = (Math.random() * 2 - 1) * (.25 + g) * Math.sin(Math.PI * t ** .6) ** 2 }
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain(); s.buffer = b; s.playbackRate.value = .85 + Math.random() * .3; f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = .5; v.gain.value = .13; s.connect(f).connect(v).connect(ac.destination); s.start() } catch (e) { } }
+VOL.button($('bsnd'), '#fffdf4', '#2a2823', '#a8371d'); VOL.on((v, end) => end && v && rustle());
+
+// ---------- 꺼내기와 꽂기
+let busy = false, opened = false;
+function flyer() {
+  const r = pull().getBoundingClientRect(), b = bk.getBoundingClientRect(), x = b.left + (one ? 0 : W), e = document.createElement('div'), t = H * BOOK.w; e.id = 'fly';
+  e.style.cssText = `left:${x}px;top:${b.top}px;width:${W}px;height:${H}px;--h:${H}px`;
+  e.innerHTML = `<div class="spine" style="${look(BOOK)};transform-origin:0 50%;transform:translateZ(${-t}px) rotateY(-90deg)">${spine(BOOK)}</div><div class="fc"><div class="bk"></div><div>${cover(BOOK)}</div></div>`;
+  const s = r.height / H, tf = (dx, dy, k, a) => `translate(${dx}px,${dy}px) scale(${k}) perspective(${H * 3}px) rotateY(${a}deg)`;
+  const mx = r.left + r.width / 2 - x - W / 2, my = r.top + r.height / 2 - b.top - H / 2; e.style.transformOrigin = '50% 50%';
+  // 책등이 정면을 보게 90도 돌린 상태에서 시작한다
+  const kf = [{ transform: tf(mx, my, s, 90), offset: 0, easing: 'ease-out' }, { transform: tf(mx, my + H * s * .1, s * 1.22, 90), offset: .3, easing: 'cubic-bezier(.5,0,.2,1)' }, { transform: tf(0, 0, 1, 0), offset: 1 }];
+  document.body.append(e); return { e, kf };
+}
+const half = on => { bk.style.clipPath = on && !one ? `inset(-60px -60px -60px ${W}px)` : '' };
+async function openBook() {
+  if (busy) return; busy = true;
+  try { await load() } catch (e) { busy = false; $('msg').textContent = '책을 가져오지 못했습니다. 새로고침해 주세요.'; $('msg').hidden = false; return }
+  const d = new Date(), day = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`; mem.log ||= []; if (mem.log.at(-1) !== day) mem.log = [...mem.log, day].slice(-6);
+  size(); pos = mem.p || 1; await Promise.race([warm(pos), new Promise(r => setTimeout(r, 1200))]);
+  const ms = calm ? 1 : 1150, { e, kf } = flyer(); pull().style.visibility = 'hidden'; document.body.classList.add('open');
+  await e.animate(kf, { duration: ms, fill: 'both' }).finished;
+  half(true); go(pos); $('read').classList.add('on'); rustle(); e.firstChild.remove();
+  await e.querySelector('.fc').animate([{ transform: `perspective(${H * 3}px) rotateY(0)` }, { transform: `perspective(${H * 3}px) rotateY(-180deg)` }], { duration: calm ? 1 : 850, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'both' }).finished;
+  half(false); e.remove(); $('read').classList.add('ready'); $('room').inert = true; opened = true; busy = false; $('bnext').focus({ preventScroll: true });
+}
+async function closeBook() {
+  if (busy || !opened) return; busy = true; opened = false; if (fl) { fl.ok = false; finish() } toc(false);
+  $('read').classList.remove('ready'); $('room').inert = false; const { e, kf } = flyer(), sp = e.firstChild; sp.style.visibility = 'hidden'; half(true); rustle();
+  await e.querySelector('.fc').animate([{ transform: `perspective(${H * 3}px) rotateY(-180deg)` }, { transform: `perspective(${H * 3}px) rotateY(0)` }], { duration: calm ? 1 : 700, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'both' }).finished;
+  $('read').classList.remove('on'); half(false); cont(); sp.style.visibility = ''; document.body.classList.remove('open');
+  await e.animate(kf, { duration: calm ? 1 : 1000, fill: 'both', direction: 'reverse' }).finished;
+  e.remove(); pull().style.visibility = ''; pull().classList.toggle('on', mem.p > 1); pull().focus({ preventScroll: true }); busy = false;
+}
+$('bclose').onclick = closeBook;
+
+// ---------- 차례
+function toc(on) {
+  $('toc').hidden = $('veil').hidden = !on; if (!on) return;
+  const now = TOC.filter(c => !c.part && c.p <= (one ? pos : first() + 1)).at(-1);
+  let h = '<header><h2>차례</h2><button data-x>닫기</button></header><ol>'; TOC.forEach(c => h += c.part ? `</ol><h3>${c.n} ${esc(c.t)}</h3><ol>` : `<li><button data-p="${c.p}"${c === now ? ' aria-current="true"' : ''}><span>${c.n ? c.n + '. ' : ''}${esc(c.t)}</span><span>${c.p}</span></button></li>`);
+  $('toc').innerHTML = h + '</ol>'; ($('toc').querySelector('[aria-current]') || $('toc').querySelector('button')).focus(); $('toc').querySelector('[aria-current]')?.scrollIntoView({ block: 'center' });
+}
+$('btoc').onclick = () => toc(true); $('veil').onclick = () => toc(false);
+$('toc').onclick = e => { const b = e.target.closest('button'); if (!b) return; toc(false); if (b.dataset.p) { if (fl) { fl.ok = false; finish() } rustle(); go(+b.dataset.p) } $('btoc').focus() };
+
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') return $('toc').hidden ? closeBook() : toc(false);
+  if (!opened || !$('toc').hidden) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); turn(1) } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); turn(-1) }
+});
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (busy) return; shelves(); if (opened) pull().style.visibility = 'hidden'; if (opened) { if (fl) { fl.ok = false; finish() } dn = null; size(); render() } }, 120) });
+shelves(); cont();
+</script>
+</body>
+</html>
