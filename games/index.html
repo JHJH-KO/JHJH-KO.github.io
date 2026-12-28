@@ -36,6 +36,7 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:12p
 <main id="list"></main>
 <script>
 Object.assign(WORDS, {
+  '칠 분': ['Seven Minutes', '七分', '七分钟', 'Siete minutos'], '유실물센터 직원이 잃어버린 장부를 찾는 이야기': ['A lost and found clerk looks for his own lost ledger (in Korean)', '遺失物センターの職員がなくした帳簿を探す物語（韓国語）', '失物招领处职员寻找自己丢失的账本（韩语）', 'Un empleado de objetos perdidos busca su propio cuaderno (en coreano)'], 'PC와 폰, 1부 공개, 저장됨': ['PC and phone, Part 1 out now, saves progress', 'PCとスマホ、第1部公開中、セーブあり', '电脑和手机，第一部已公开，可存档', 'PC y móvil, parte 1 disponible, guarda el progreso'],
   '저장소': ['Storehouse', '倉庫', '仓库', 'Almacén'], '브라우저에서 바로 하는 게임과 책을 모아 둔 곳': ['Games and books that open right in your browser', 'ブラウザですぐ遊べるゲームと本の置き場', '在浏览器里直接玩的游戏和书', 'Juegos y libros que se abren en el navegador'],
   '시계방': ['Watch Shop', '時計店', '钟表店', 'Relojería'], '시계를 고치고 만들어 파는 시계방': ['Repair watches, build your own and sell them', '時計を直し、作って売る店', '修表、做表、卖表的小店', 'Repara relojes, crea los tuyos y véndelos'],
   '맞짱': ['Alley Brawl', '路地裏ケンカ', '巷战', 'Pelea callejera'], '좌우로 몰려오는 놈들을 때려눕히는 게임': ['Knock down everyone who comes at you, left and right', '左右から来る連中をなぐり倒すゲーム', '打倒从左右两边冲来的家伙', 'Tumba a todos los que vienen por ambos lados'], '철거': ['Demolition', '解体', '拆楼', 'Demolición'], '대포를 쏴서 건물을 통째로 무너뜨리는 게임': ['Blast whole buildings to rubble', '大砲で建物をまるごと崩すゲーム', '用大炮把整栋楼轰塌', 'Derriba edificios enteros a cañonazos'], '굴착': ['Drill Through', '掘削', '钻地', 'Taladro'], '드릴을 키워 지구를 뚫는 게임': ['Upgrade your drill and dig through the Earth', 'ドリルを強くして地球を貫くゲーム', '升级钻头、钻穿地球的游戏', 'Mejora tu taladro y atraviesa la Tierra'],
@@ -51,6 +52,7 @@ const num = (s, n) => trs(s).replace('#', n);
 if (LNG === 'ja' || LNG === 'zh') { const [a, b] = LNG === 'ja' ? ['Shippori Mincho', 'IBM Plex Sans JP'] : ['Noto Serif SC', 'Noto Sans SC'], l = document.createElement('link'), c = document.createElement('style'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${a.replace(/ /g, '+')}:wght@600&family=${b.replace(/ /g, '+')}:wght@400;600&display=swap`; c.textContent = `body{font-family:"${b}",sans-serif;word-break:normal}h1,h2{font-family:"${a}",serif}`; document.head.append(l, c) }
 document.title = trs('저장소'); { const h = document.querySelector('header'); h.querySelector('h1').textContent = trs('저장소'); h.querySelector('p').textContent = trs('브라우저에서 바로 하는 게임과 책을 모아 둔 곳'); h.append(langPick()) }
 const GAMES = [
+  ['chilbun', '칠 분', '유실물센터 직원이 잃어버린 장부를 찾는 이야기', 'PC와 폰, 1부 공개, 저장됨'],
   ['watch', '시계방', '시계를 고치고 만들어 파는 시계방', 'PC와 폰, 저장됨'],
   ['fight', '맞짱', '좌우로 몰려오는 놈들을 때려눕히는 게임', 'PC와 폰, 한 판 4분'],
   ['smash', '철거', '대포를 쏴서 건물을 통째로 무너뜨리는 게임', 'PC와 폰, 한 판 4분'],
