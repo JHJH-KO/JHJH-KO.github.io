@@ -24,7 +24,7 @@ const BUMP = `vec3 bmp(vec3 n,float h){vec3 a=dFdx(-vViewPosition),b=dFdy(-vView
 const skinM = patch(new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .5, metalness: 0, envMapIntensity: .8 }), s => {
   s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform sampler2D uBase,uD;uniform float uBl,uT;varying vec4 vF,vE;vec3 gE;varying float vL;varying vec3 vR;varying vec2 vU;${NZ}${MEAT}${BUMP}float gH,gR,gW;\nvoid main(){${CUTF}`)
     .replace('#include <map_fragment>', `vec4 ba=texture2D(uBase,vU),dm=texture2D(uD,vU);vec3 c=ba.rgb*ba.rgb;float nz=vn(vR*60.),n2=fb(vR*14.);
-gH=ba.a*.011;gR=mix(.62,.38,ba.a);
+gH=ba.a*.0085;gR=mix(.62,.38,ba.a);
 float pn=step(1.33,vR.y)*step(vR.y,2.115)*step(abs(vR.x),.8),br=dm.r*(1.-pn);c=mix(c,mix(vec3(.17,.035,.12),vec3(.34,.05,.05),n2),smoothstep(.08,.8,br+(n2-.5)*.35)*.82);c=mix(c,vec3(.26,.24,.05),smoothstep(.02,.14,br)*(1.-smoothstep(.14,.36,br))*.45);
 float bn=smoothstep(.15,.75,dm.b+(n2-.5)*.5);c=mix(c,mix(vec3(.012),vec3(.09,.035,.02),nz),bn);gR=mix(gR,.85,bn);
 float mu=step(vF.z,vL+(nz-.5)*.07);float w=max(smoothstep(.3,.42,dm.g+(nz-.5)*.22),mu);float lip=smoothstep(.1,.32,dm.g)*(1.-w)*(1.-pn);c=mix(c,c*vec3(1.25,.45,.42),lip);gH+=lip*.012;
@@ -64,7 +64,7 @@ float my=p.y-(3.658+q.x*q.x*1.2);float lp=smoothstep(.034,.012,abs(my))*smoothst
 float hn=smoothstep(4.08,4.1,p.y)*smoothstep(.06,.075,q.x);c=mix(c,vec3(.17,.14,.12)*(.7+m),hn);
 float s=st(vec3(.1,3.05,.33),vec3(.33,2.72,.3),h)+st(vec3(-.34,2.5,.2),vec3(-.12,2.2,.34),h)+st(vec3(-.62,3.2,.16),vec3(-.76,2.86,.14),h)+st(vec3(.05,4.,.23),vec3(.15,3.87,.2),h)+st(vec3(-.3,3.12,-.42),vec3(.18,2.7,-.32),h);c=mix(c,vec3(.17,.07,.07),clamp(s,0.,1.)*.85);
 float hand=smoothstep(1.75,1.35,p.y)*smoothstep(1.2,1.3,q.x);c=mix(c,vec3(.27,.2,.2),hand*.55);float ft=smoothstep(.3,.05,p.y);c=mix(c,vec3(.2,.16,.15),ft*.6);
-float pt=smoothstep(2.115,2.105,p.y+(n-.5)*.03)*smoothstep(1.33,1.345,p.y+(m-.5)*.16)*step(q.x,.8);vec3 pc=vec3(.115,.115,.125)*(.75+.5*m);float wv=sin(p.y*420.)*sin((p.x+p.z)*420.);float hm=smoothstep(.012,.004,abs(p.y-2.07))+smoothstep(.008,.002,abs(q.x-.33)*step(p.z,2.));c=mix(c,pc*(1.-.4*clamp(hm,0.,1.)),pt);h=mix(h,.42+wv*.12+(fb(p*vec3(9.,3.,9.))-.5)*.9,pt);
+float pt=smoothstep(2.115,2.105,p.y+(n-.5)*.03)*smoothstep(1.33,1.345,p.y+(m-.5)*.16)*step(q.x,.8);vec3 pc=vec3(.115,.115,.125)*(.75+.5*m);float wv=sin(p.y*420.)*sin((p.x+p.z)*420.);float hm=smoothstep(.012,.004,abs(p.y-2.07))+smoothstep(.008,.002,abs(q.x-.33)*step(p.z,2.));c=mix(c,pc*(1.-.4*clamp(hm,0.,1.)),pt);h=mix(h,.42+wv*.02+(fb(p*vec3(9.,3.,9.))-.5)*1.3,pt);
 gl_FragColor=vec4(sqrt(clamp(c*c*1.0,0.,1.)),clamp(h,0.,1.));}` });
 const MXB = { blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendEquationAlpha: T.MaxEquation, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneFactor };
 const woM = new T.ShaderMaterial({ side: T.DoubleSide, depthTest: false, transparent: true, ...MXB, uniforms: { o: { value: new T.Vector2() }, a: { value: V() }, b: { value: V() }, r: { value: .1 }, c: { value: new T.Vector4() }, k: { value: 0 }, sd0: { value: 0 } }, vertexShader: PV, fragmentShader: `varying vec3 p;uniform vec3 a,b;uniform float r,k,sd0;uniform vec4 c;${NZ}
