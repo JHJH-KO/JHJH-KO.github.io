@@ -22,18 +22,18 @@ button,a.b{font:inherit;font-weight:600;color:inherit;background:var(--pan);bord
 #end div{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#end button{background:rgba(255,255,255,.1);padding:0 12px;font-size:15px}#end button:hover{background:rgba(255,255,255,.2)}
 .show #top,.show #bot,.photo #top,.photo #bot,.photo #end{display:none}
 #err{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#0c0d0f}
-@media(max-width:600px){#zn{font-size:20px}#zi{gap:2px}#zi i{width:8px}#btn button,#btn a{padding:0 10px;font-size:15px}#task{font-size:17px}#hint{font-size:14px}#end{width:auto;right:16px;padding:12px 14px}#end h1{font-size:23px}}
+@media(max-width:600px){#qt{display:none}#zn{font-size:20px}#zi{gap:2px}#zi i{width:8px}#btn button,#btn a{padding:0 10px;font-size:15px}#task{font-size:17px}#hint{font-size:14px}#end{width:auto;right:16px;padding:12px 14px}#end h1{font-size:23px}}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas><canvas id="hud"></canvas>
-<div id="top"><div id="hd"><div id="zn"></div><div id="zi" aria-hidden="true"></div></div><div id="btn"><a class="b" href="../">홈</a><button id="vw">시점</button><button id="snd"></button></div></div>
+<div id="top"><div id="hd"><div id="zn"></div><div id="zi" aria-hidden="true"></div></div><div id="btn"><a class="b" href="../">홈</a><button id="qt" hidden>그만두기</button><button id="vw">시점</button><button id="snd"></button></div></div>
 <div id="say" role="status"></div>
 <div id="bot"><div id="bar" aria-live="polite" hidden><div id="task"></div><div id="hint"></div></div></div>
-<section id="end" hidden><h1>조립</h1><p id="es"></p><div><button id="dn">외신 보기</button><button id="re">엔딩 다시 보기</button><button id="ph">사진 찍기</button><button id="rs">처음부터 다시 짜기</button></div></section>
-<script>fetch("v.txt",{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();if(/^\d+$/.test(t)&&t!=="16"&&!location.search.includes("v="+t))location.replace("?v="+t)}).catch(()=>{})</script>
+<section id="end" hidden><h1>조립</h1><p id="es"></p><div><button id="mo">계속 조립하기</button><button id="dn">외신 보기</button><button id="re">엔딩 다시 보기</button><button id="ph">사진 찍기</button><button id="rs">처음부터 다시 짜기</button></div></section>
+<script>fetch("v.txt",{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();if(/^\d+$/.test(t)&&t!=="17"&&!location.search.includes("v="+t))location.replace("?v="+t)}).catch(()=>{})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.onerror = (m, s, l) => { window.ERR = (window.ERR || []).concat(m + ' ' + (s || '').split('/').pop() + ':' + l); if (!window.THREE || /WebGL/.test(m)) { const d = document.createElement('div'); d.id = 'err'; d.textContent = '3D 화면을 띄우지 못했습니다. 새로고침하거나 다른 브라우저로 열어 주세요.'; document.body.append(d) } };</script>
-<script src="../vol.js?v=1"></script><script src="../fast.js?v=1"></script><script src="core.js?v=16"></script><script src="body.js?v=16"></script><script src="clock.js?v=16"></script><script src="rig.js?v=16"></script><script src="space.js?v=16"></script><script src="city.js?v=16"></script><script src="parts.js?v=16"></script><script src="sound.js?v=16"></script><script src="steps.js?v=16"></script><script src="game.js?v=16"></script>
+<script src="../pause.js?v=1"></script><script src="../vol.js?v=1"></script><script src="../fast.js?v=1"></script><script src="core.js?v=16"></script><script src="body.js?v=16"></script><script src="clock.js?v=16"></script><script src="rig.js?v=17"></script><script src="space.js?v=16"></script><script src="city.js?v=16"></script><script src="parts.js?v=16"></script><script src="sound.js?v=16"></script><script src="steps.js?v=16"></script><script src="game.js?v=17"></script>
 </body>
 </html>

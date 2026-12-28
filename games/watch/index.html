@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script>fetch("v.txt",{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();if(/^\d+$/.test(t)&&t!=="4"&&!location.search.includes("v="+t))location.replace("?v="+t)}).catch(()=>{})</script>
+<script>fetch("v.txt",{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();if(/^\d+$/.test(t)&&t!=="5"&&!location.search.includes("v="+t))location.replace("?v="+t)}).catch(()=>{})</script>
 <title>시계방</title>
 <meta name="description" content="시계를 고치고 만들어 파는 시계방">
 <meta property="og:title" content="시계방">
@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
-<script src="../vol.js?v=1"></script><script src="lang.js?v=4"></script>
+<script src="../pause.js?v=1"></script><script src="../vol.js?v=1"></script><script src="lang.js?v=4"></script>
 <style>
 /* 3D 작업대가 화면 전체, 위는 가게 간판 줄, 오른쪽은 수리 접수증, 아래는 공구 걸이 */
 :root{color-scheme:light;--gr:#12332a;--gr2:#1d4a3d;--ink:#18211d;--mut:#5d625a;--pn:#fff;--ln:#ded7c8;--soft:#f1ece1;--pap:#f7f3ea;--red:#a3262a;--ok:#1d7a4c;--hd:Hahmlet,Georgia,serif;--bd:'IBM Plex Sans KR',system-ui,sans-serif}
@@ -22,7 +22,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e0a53a;outline-offset:2px}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #bar{position:fixed;left:0;right:0;top:0;z-index:6;background:rgba(18,51,42,.97);color:#fff;display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
-#home{color:#fff;font-weight:600;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);border-radius:4px;padding:5px 11px}#home:hover{background:#fff;color:var(--gr)}#home:focus-visible{outline:3px solid #e0a53a;outline-offset:2px}
+#home{color:#fff;font-weight:600;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);border-radius:4px;padding:5px 11px}#pb{color:#fff;background:none;font:inherit;font-weight:600;border:1.5px solid rgba(255,255,255,.55);border-radius:4px;padding:5px 11px;margin-left:-10px;cursor:pointer}#pb:hover{background:#fff;color:var(--gr)}#home:hover{background:#fff;color:var(--gr)}#home:focus-visible{outline:3px solid #e0a53a;outline-offset:2px}
 #bar h1{margin:0;font:700 20px/1.2 var(--hd)}
 #bar .st{font-variant-numeric:tabular-nums;font-weight:600}
 #bar nav{display:flex;gap:4px;margin-left:auto}
@@ -112,7 +112,7 @@ select,input[type=text],input[type=number]{border:1.5px solid #97a19c;border-rad
 #vp{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(620px,calc(100% - 20px));background:#fbfbf8;border-radius:4px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:grid;gap:10px}#vp header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}#vp header b{font:700 20px/1.25 var(--hd)}#vp p{margin:0;font-size:16px}#vp .acts{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
 /* 폰: 위 한 줄, 아래 엄지 자리에 지금 할 일과 공구 */
 .go{width:100%;min-height:52px;font-size:17px;margin-top:8px;touch-action:none}
-.mb #bar{gap:2px 12px;padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px}.mb #bar h1{display:none}.mb.wk #bar .st{display:none}.mb #home{padding:3px 9px;font-size:14px}.mb #bar nav{margin:0;width:100%;justify-content:space-between}.mb #bar nav button{padding:8px 9px;min-height:40px}.mb #bar .st{font-size:14px}
+.mb #bar{gap:2px 12px;padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px}.mb #bar h1{display:none}.mb.wk #bar .st{display:none}.mb #home,#pb{padding:3px 9px;font-size:14px}#pb{margin-left:-4px}.mb #bar nav{margin:0;width:100%;justify-content:space-between}.mb #bar nav button{padding:8px 9px;min-height:40px}.mb #bar .st{font-size:14px}
 .mb #dk{transform:none;left:8px;right:8px;width:auto;bottom:calc(66px + env(safe-area-inset-bottom,0px))}.mb #tk,.mb #ac,.mb #sub,.mb #hint [data-eq],.mb #hint [data-dm],.mb kbd{display:none!important}
 .mb #hint .n1{background:none;color:inherit}.mb #hint{display:block;width:100%;background:#fff;border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.45;position:relative;overflow:hidden}.mb #hint b{font-size:16px;padding-right:96px}.mb #hint .why{display:none}
 .mb #hint:not(.op){max-height:none}.mb #hint .bt{}.mb .hb{position:absolute;right:8px;top:6px;margin:0}.mb .hb .b{border:0;background:none;text-decoration:underline;padding:3px 6px 6px;min-height:0;line-height:1.3}.mb #hint.op .why{display:block}
@@ -133,7 +133,7 @@ select,input[type=text],input[type=number]{border:1.5px solid #97a19c;border-rad
 .it .bt{grid-column:2;justify-content:flex-start}.it .sw{grid-row:span 2;align-self:center}.it{gap:6px 14px!important}.gr{gap:12px;margin-top:14px}.it{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:10px 14px 10px 10px;grid-template-columns:72px 1fr auto}.it .sw{width:72px;height:72px;border:0;border-radius:8px;background:#e9e4d8;overflow:hidden;display:block}.it .sw img{width:100%;height:100%;object-fit:cover;display:block}.it .sw img:not([src]){visibility:hidden}
 .tabs button{background:#fff;border-radius:8px}.flow{border-radius:10px}select,input[type=text],input[type=number]{border-radius:8px;border-color:#b9b2a2}
 .cds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:14px;margin-top:18px}.cds section{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:16px 18px}#pg .cds h3{margin:0 0 8px}.cds .tabs{margin:10px 0 0}
-#md>div,#vp,#ins,#hint{border-radius:12px}#ac button,#bar nav button,#home{border-radius:8px}#tk{border-radius:0 0 8px 8px}
+#md>div,#vp,#ins,#hint{border-radius:12px}#ac button,#bar nav button,#home,#pb{border-radius:8px}#tk{border-radius:0 0 8px 8px}
 #lng{width:auto;max-width:120px;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4);border-radius:8px;padding:5px 6px;font-size:14px;font-weight:600}#lng option{color:#18211d;background:#fff}
 html:not([lang=ko]) #tools button span{font-size:11px;letter-spacing:-.02em;line-height:1.75}
 #tools button{background:#e9e4d8;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.4)}#tools button:hover{background:#fff}#tools button[aria-pressed=true]{background:#fff;box-shadow:0 0 0 3px #e0a53a}#tools button[aria-pressed=true] img{opacity:1}#tools button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:0 3px}

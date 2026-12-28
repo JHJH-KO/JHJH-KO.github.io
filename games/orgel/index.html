@@ -5,7 +5,7 @@
 <meta name="description" content="종이에 구멍을 뚫고 손잡이를 돌려 듣는 오르골">
 <meta property="og:title" content="오르골 · Music Box"><meta property="og:description" content="종이에 구멍을 뚫고 손잡이를 돌려 듣는 오르골. Punch holes in paper, turn the crank and listen."><meta property="og:image" content="https://jhjh-ko.github.io/games/orgel/thumb.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Nanum+Pen+Script&display=swap">
-<script src="../langs.js?v=1"></script><script src="words.js?v=3"></script>
+<script src="../pause.js?v=1"></script><script src="../langs.js?v=1"></script><script src="words.js?v=3"></script>
 <style>
 :root{--ink:#152a3d;--mut:#4d6274;--pan:#fff;--line:#c4d2dd;--red:#c23a2b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#6b8ea6;color:var(--ink);font:400 16px/1.45 "IBM Plex Sans KR",sans-serif;word-break:keep-all;overscroll-behavior:none}
@@ -31,7 +31,7 @@
 <div id="top"><a class="b" href="../">홈</a><input id="ti" maxlength="24" placeholder="제목 쓰기" aria-label="제목" autocomplete="off"><i></i><button class="b" id="bs">곡</button><button class="b" id="bl">보내기</button></div>
 <div id="lst" hidden></div><div id="nt" hidden></div><div id="say" role="status" hidden></div>
 <div id="bot"><button class="b" id="bu" disabled>되돌리기</button><button class="b" id="bw">처음으로</button><button class="b" id="ba" aria-pressed="false">자동</button><button class="b" id="bv">빠르기 보통</button><button class="b" id="bn">소리</button></div>
-<script>fetch("v.txt",{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();if(/^\d+$/.test(t)&&t!=="3"&&!location.search.includes("v="+t))location.replace("?v="+t+location.hash)}).catch(()=>{})</script>
+<script>fetch("v.txt",{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();if(/^\d+$/.test(t)&&t!=="4"&&!location.search.includes("v="+t))location.replace("?v="+t+location.hash)}).catch(()=>{})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.onerror=(m,s,l)=>{window.ERR=(window.ERR||[]).concat(m+' '+(s||'').split('/').pop()+':'+l);if(!window.THREE||/WebGL/.test(m)){const d=document.createElement('div');d.id='err';d.textContent=trs('3D 화면을 띄우지 못했습니다. 새로고침하거나 다른 브라우저로 열어 주세요.');document.body.append(d)}};</script>
 <script>trPage()</script><script src="../vol.js?v=2"></script><script src="../fast.js?v=1"></script><script src="songs.js?v=3"></script><script src="sound.js?v=3"></script><script src="box.js?v=3"></script><script src="game.js?v=3"></script>
