@@ -164,10 +164,41 @@ let PG = [], TOC = [], N = 0;
 const isHead = t => /^\s*\d+부?\n/.test(t), meas = document.createElement('canvas').getContext('2d');
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const TEXT = {};
+// 쪽 나눔 표시(\f)가 없는 원고는 여기서 짠다. 한 줄 26자, 한 쪽 23줄. 줄머리 #은 번호 없는 제목
+async function lay(t) {
+  const L = t.replace(/^\ufeff/, '').replace(/\r/g, '').split('\n').map(s => s.trimEnd()), P = [], W = {}; let pg = null, room = 0, i = 0;
+  const etc = [...new Set(t)].filter(c => !/[가-힣\s]/.test(c)).join('');
+  await Promise.race([document.fonts.load('100px "Gowun Batang"', '가 ' + etc).catch(() => 0), new Promise(r => setTimeout(r, 2500))]);
+  meas.font = '100px "Gowun Batang"'; const wd = s => { let w = 0; for (let c of s) { if (c >= '가' && c <= '힣') c = '가'; w += W[c] ??= meas.measureText(c).width / 100 } return w };
+  const cut = () => { if (pg) P.push(pg.join('\n')); pg = null }, put = s => { if (pg && !room) cut(); if (!pg) { if (!s) return; pg = []; room = 23 } pg.push(s); room-- };
+  // 닫는 부호는 줄 끝에, 여는 부호는 다음 글자에 붙인다
+  const wrap = (s, note) => {
+    let c = '', w = 0, max = 25; const out = () => { put((note || max === 25 ? ' ' : '') + c.trimEnd()); c = ''; w = 0; if (!note) max = 26 };
+    for (const k of s.match(/\s+|["'“‘(「『《]*(?:[A-Za-z0-9]+(?:[.,:][0-9]+)*|\S)["'”’)」』》.,!?…:;~]*/gu)) { const sp = !k.trim(), q = wd(k); if (sp && !c) continue; if (!sp && c && w + q > max && !(k[1] && w + wd(k.slice(0, -1)) <= max && w + q < max + .6)) out(); c += k; w += q }
+    if (c.trim()) out();
+  };
+  const skip = () => { while (i < L.length && !L[i]) i++ }, lone = k => !L[k - 1] && !L[k + 1];
+  skip(); const a = L[i++]; skip(); P.push(a + '\n' + L[i++]); skip();
+  if (L[i] === '차례') {
+    const G = [[L[i++], '']]; skip(); for (; i < L.length && (L[i] || L[i + 1]); i++) { if (!L[i]) continue; if (/^\d+부/.test(L[i])) G.push([]); G.at(-1).push((/^\s/.test(L[i]) ? ' ' : '') + L[i].trim()) }
+    for (const g of G) { if (pg && g.length > room) cut(); g.forEach(put) } cut();
+  }
+  for (; i < L.length; i++) {
+    const s = L[i], m = s.match(/^(\d+부)\s+(\S.{0,30})$/);
+    if (!s) { if (L[i + 1] && pg) put('') }
+    else if (m && lone(i)) { cut(); P.push(` ${m[1]}\n\n${m[2]}`) }
+    else if (/^\d+$/.test(s) && !L[i - 1] && L[i + 1] && !L[i + 2]) { cut(); pg = [s, '', L[++i], '']; room = 19; skip1() }
+    else if (lone(i) && !L[i - 2] && s.length < 20 && !/[.?!…"”]$|^\s/.test(s)) { cut(); pg = ['#' + s, '']; room = 20; skip1() }
+    else wrap(s.trim(), /^\s/.test(s));
+  }
+  cut(); return P.map(p => p.replace(/\n+$/, '')).join('\f');
+  function skip1() { while (i + 1 < L.length && !L[i + 1]) i++ }
+}
 async function load() {
   const b = BOOK; let t = TEXT[b.id]; if (!t) { const r = await fetch(b.src); if (!r.ok) throw 0; t = TEXT[b.id] = await r.text() }
+  if (b.own && !t.includes("\f")) t = await lay(t);
   PG = t.split('\f'); N = PG.length; TOC = [];
-  PG.forEach((t, i) => { if (!b.own) return t.split('\n').forEach(s => s[0] === '#' && TOC.push({ n: '', t: s.slice(1), p: i + 1 })); const l = t.split('\n').map(s => s.trim()).filter(Boolean); if (/^\d+부$/.test(l[0]) && l.length === 2) TOC.push({ part: 1, n: l[0], t: l[1], p: i + 1 }); else if (/^\d+$/.test(l[0])) TOC.push({ n: l[0], t: l[1], p: i + 1 }) });
+  PG.forEach((t, i) => { if (!b.own) return t.split('\n').forEach(s => s[0] === '#' && TOC.push({ n: '', t: s.slice(1), p: i + 1 })); const l = t.split('\n').map(s => s.trim()).filter(Boolean); if (/^\d+부$/.test(l[0]) && l.length === 2) TOC.push({ part: 1, n: l[0], t: l[1], p: i + 1 }); else if (/^\d+$/.test(l[0])) TOC.push({ n: l[0], t: l[1], p: i + 1 }); else if (l[0]?.[0] === "#") TOC.push({ n: "", t: l[0].slice(1), p: i + 1 }) });
   $('btoc').hidden = TOC.length < 2;
 }
 function fit(l, ind) { const w = meas.measureText(l).width / 100, max = 26 - (ind ? 1 : 0); return w > max ? `letter-spacing:${((max - w) / l.length - .001).toFixed(4)}em` : '' }
@@ -179,8 +210,9 @@ function inner(n) {
   if (n === 1 || (/^\s*\d+부\n/.test(t) && L.filter(Boolean).length === 2)) { const a = L.map(s => s.trim()).filter(Boolean); return `<div class="mid">${n === 1 ? `<b>${a[0]}</b><span>${a[1]}</span>` : `<span>${a[0]}</span><b>${a[1]}</b>`}</div>` }
   const nx = PG[n] || ''; let hd = '', body = L;
   if (/^\s*\d+$/.test(L[0])) { const i = L.findIndex((s, k) => k && s.trim()); hd = `<div class="cn">${L[0].trim()}</div><div class="ct">${esc(L[i].trim())}</div>`; body = L.slice(i + 1); while (body[0] === '') body.shift() }
-  const list = n < TOC[0].p; meas.font = '100px "Gowun Batang"';
-  return `<div class="tx">${hd}${body.map((s, i) => { const ind = s[0] === ' ', q = i + 1 < body.length ? body[i + 1] : isHead(nx) ? '' : nx, j = !list && s && q && q[0] !== ' ' && q[0] !== '\n', x = s.trim(); return `<div class="${ind ? 'in ' : ''}${j ? 'j' : ''}" style="${fit(x, ind)}${list && /^\d부/.test(x) ? ';font-weight:700' : ''}">${esc(x)}</div>` }).join('')}</div>${no}`;
+  if (L[0][0] === "#") { hd = `<div class="ct">${esc(L[0].slice(1))}</div>`; body = L.slice(1); while (body[0] === "") body.shift() }
+  const list = n < (TOC[0]?.p || 0); meas.font = '100px "Gowun Batang"';
+  return `<div class="tx">${hd}${body.map((s, i) => { const ind = s[0] === ' ', q = i + 1 < body.length ? body[i + 1] : isHead(nx) ? '' : nx, j = !list && s && q && q[0] !== ' ' && q[0] !== '\n', x = s.trim(); return `<div class="${ind ? 'in ' : ''}${j ? 'j' : ''}" style="${fit(x, ind)}${list && /^(\d+부|차례)/.test(x) ? ';font-weight:700' : ''}">${esc(x)}</div>` }).join('')}</div>${no}`;
 }
 // 공개 책의 줄머리 표시: # 장 제목, @ 가운데, % 시 한 줄, ~ 작은 글씨, 빈칸 하나는 새 단락
 function free(n, L, nx, no) {
