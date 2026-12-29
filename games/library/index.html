@@ -110,8 +110,10 @@ const $ = i => document.getElementById(i), calm = matchMedia('(prefers-reduced-m
 // 칸: [이름, 덧붙임, 책등 색들, 글자색, 줄무늬색, 책들]. 책: [파일, 제목, 지은이, 발표한 해, 쪽 수]
 const BAYS = [
   ['자작소설', '', ['#17202e'], '#efe8d6', '#d2492a', [['chilbun', '칠 분', '', '', 214]]],
-  ['장편소설', '', ['#5c2f28', '#2f4a3a'], '#f2e6cb', '#d9a441', [['insaeng', '인간문제', '강경애', 1934, 352], ['sangnok', '상록수', '심훈', 1935, 382]]],
-  ['시', '', ['#b8566b'], '#fff3ec', '#f7cfc6', [['jin', '진달래꽃', '김소월', 1925, 140]]],
+  ['장편소설', '', ['#3b3f5c', '#5c2f28', '#2f4a3a'], '#f2e6cb', '#d9a441', [['mujeong', '무정', '이광수', 1917, 456], ['insaeng', '인간문제', '강경애', 1934, 352], ['sangnok', '상록수', '심훈', 1935, 382]]],
+  ['고전소설', '', ['#7d6a3c', '#8a3b2c', '#5f6b4a', '#3e4c57'], '#fdf6e3', '#e9d9ae', [['yangban', '양반전', '박지원', '18세기', 8], ['heosaeng', '허생전', '박지원', '18세기', 16], ['chunhyang', '춘향전', '이광수', 1925, 264], ['hong', '홍길동전', '김유정', 1935, 22]]],
+  ['세계 명작', '', ['#2f5a63', '#26262a', '#8b2f3c', '#c08a2e', '#5a4632'], '#f7efdc', '#e3c77c', [['heart', '고발하는 심장', '포', 1843, 10], ['match', '성냥팔이 소녀', '안데르센', 1845, 6], ['necklace', '목걸이', '모파상', 1884, 16], ['prince', '행복한 왕자', '와일드', 1888, 14], ['magi', '크리스마스 선물', '오 헨리', 1905, 10]]],
+  ['시', '', ['#b8566b', '#8c4a63', '#3f4a78'], '#fff3ec', '#f7cfc6', [['jin', '진달래꽃', '김소월', 1925, 140], ['nim', '님의 침묵', '한용운', 1926, 110], ['yun', '하늘과 바람과 별과 시', '윤동주', 1948, 40]]],
   ['수필', '', ['#c9b98d', '#b9c0a2', '#d1a878'], '#2c2720', '#7d4a2c', [['gwontae', '권태', '이상', 1937, 18], ['sanchon', '산촌여정', '이상', 1935, 14], ['leaf', '낙엽을 태우면서', '이효석', 1938, 6]]],
   ['단편소설', '김유정', ['#d8b23f', '#c79a2e', '#e2c465'], '#2b2415', '#6f5312', [['sonakbi', '소낙비', '김유정', 1935, 20], ['geum', '금 따는 콩밭', '김유정', 1935, 18], ['nodaji', '노다지', '김유정', 1935, 18], ['sangol', '산골', '김유정', 1935, 20], ['manmubang', '만무방', '김유정', 1935, 36], ['bombom', '봄봄', '김유정', 1935, 18], ['gaeul', '가을', '김유정', 1936, 14], ['dongbaek', '동백꽃', '김유정', 1936, 14], ['ttaraji', '따라지', '김유정', 1937, 30], ['ttaeng', '땡볕', '김유정', 1937, 12]]],
   ['단편소설', '현진건', ['#4a5a66', '#38474f', '#5b6b74'], '#f1ede0', '#c9d3d3', [['bincheo', '빈처', '현진건', 1921, 24], ['sul', '술 권하는 사회', '현진건', 1921, 20], ['tarakja', '타락자', '현진건', 1922, 78], ['halmeoni', '할머니의 죽음', '현진건', 1923, 18], ['unsu', '운수 좋은 날', '현진건', 1924, 18], ['bsagam', 'B사감과 러브레터', '현진건', 1925, 10], ['fire', '불', '현진건', 1925, 12], ['gohyang', '고향', '현진건', 1926, 10]]],
@@ -120,9 +122,9 @@ const BAYS = [
   ['단편소설', '이효석', ['#dfe3da', '#c8d3cb', '#eceade'], '#28332d', '#5f8570', [['city', '도시와 유령', '이효석', 1928, 22], ['pig', '돈', '이효석', 1933, 10], ['san', '산', '이효석', 1936, 12], ['deul', '들', '이효석', 1936, 24], ['memil', '메밀꽃 필 무렵', '이효석', 1936, 14], ['rose', '장미 병들다', '이효석', 1938, 28]]],
   ['단편소설', '최서해', ['#a8452a', '#8d3821', '#b85a37'], '#fbeedb', '#f0bf7a', [['goguk', '고국', '최서해', 1924, 10], ['talchul', '탈출기', '최서해', 1925, 16], ['bakdol', '박돌의 죽음', '최서해', 1925, 22], ['keunmul', '큰물 진 뒤', '최서해', 1925, 22], ['hongyeom', '홍염', '최서해', 1927, 28]]],
   ['단편소설', '김동인', ['#3d5a45', '#4e6c53', '#2f4a3a'], '#f0ecd9', '#b9cf9c', [['bae', '배따라기', '김동인', 1921, 24], ['taehyeong', '태형', '김동인', 1922, 24], ['gamja', '감자', '김동인', 1925, 14], ['sonata', '광염 소나타', '김동인', 1930, 32]]],
-  ['단편소설', '강경애, 나혜석, 백신애, 신채호, 조명희', ['#5a4a6b', '#6d5a74', '#47506e', '#73637a'], '#f3ecf0', '#cdb7d6', [['dreamsky', '꿈하늘', '신채호', 1916, 50], ['gyeonghui', '경희', '나혜석', 1918, 38], ['nakdong', '낙동강', '조명희', 1927, 22], ['yong', '용과 용의 대격전', '신채호', 1928, 30], ['sogeum', '소금', '강경애', 1934, 60], ['kkeorae', '꺼래이', '백신애', 1934, 28], ['jeokbin', '적빈', '백신애', 1934, 18], ['wongo', '원고료 이백원', '강경애', 1935, 14], ['jiha', '지하촌', '강경애', 1936, 50]]]
+  ['단편소설', '강경애, 나혜석, 백신애, 신채호, 이광수, 조명희', ['#5a4a6b', '#6d5a74', '#47506e', '#73637a'], '#f3ecf0', '#cdb7d6', [['dreamsky', '꿈하늘', '신채호', 1916, 50], ['sonyeon', '소년의 비애', '이광수', 1917, 22], ['gyeonghui', '경희', '나혜석', 1918, 38], ['nakdong', '낙동강', '조명희', 1927, 22], ['yong', '용과 용의 대격전', '신채호', 1928, 30], ['sogeum', '소금', '강경애', 1934, 60], ['kkeorae', '꺼래이', '백신애', 1934, 28], ['jeokbin', '적빈', '백신애', 1934, 18], ['wongo', '원고료 이백원', '강경애', 1935, 14], ['jiha', '지하촌', '강경애', 1936, 50]]]
 ];
-const BOOKS = {}; BAYS.forEach(([bay, , C, t, k, L]) => L.forEach(([id, n, a, y, p], i) => BOOKS[id] = { id, t: n, a, y, own: !a, src: `books/${id}.txt`, call: a ? [a, y + '년'] : ['813.7', '칠48'], c: C[i % C.length], tc: t, k, w: a ? .13 + Math.min(.1, p / 3800) : .16, h: a ? .86 + (id.charCodeAt(1) * 7 + id.length * 5) % 13 / 100 : 1 }));
+const BOOKS = {}; BAYS.forEach(([bay, , C, t, k, L]) => L.forEach(([id, n, a, y, p], i) => BOOKS[id] = { id, t: n, a, y, own: !a, src: `books/${id}.txt`, call: a ? [a, y > 0 ? y + '년' : y] : ['813.7', '칠48'], c: C[i % C.length], tc: t, k, w: a ? .13 + Math.min(.1, p / 3800) : .16, h: a ? .86 + (id.charCodeAt(1) * 7 + id.length * 5) % 13 / 100 : 1 }));
 let BOOK = BOOKS.chilbun, mem = {};
 const get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { } }, set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } };
 const save = () => { set('library.' + BOOK.id, mem); set('library.last', { id: BOOK.id, t: BOOK.t, p: mem.p, n: N }) };
@@ -134,7 +136,7 @@ const wedge = (() => { const p = m => { const a = m / 60 * 2 * Math.PI; return [
   let s = ''; for (let i = 0; i < 60; i++) { const a = i / 60 * 2 * Math.PI, r = i % 5 ? 46 : 44; s += `M${50 + r * Math.sin(a)} ${50 - r * Math.cos(a)}L${50 + 48 * Math.sin(a)} ${50 - 48 * Math.cos(a)}` }
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${s}" stroke="#efe8d6" stroke-width=".7"/><path d="M50 50L${x} ${y}A43 43 0 0 1 50 7Z" fill="#d2492a"/><path d="M50 50L${x} ${y}" stroke="#efe8d6" stroke-width="1.6"/><circle cx="50" cy="50" r="1.8" fill="#efe8d6"/></svg>` })();
 const look = b => `--c:${b.c};--t:${b.tc};--k:${b.k};--w:${b.w}`, vs = (b, m, r) => Math.min(m, r / [...b.t].length).toFixed(4);
-const spine = b => b.own ? `<b>${[...b.t.replace(' ', '')].map(c => `<span>${c}</span>`).join('')}</b><u></u><em>${b.call.join('<br>')}</em>` : `<i class="l" style="top:4%"></i><i class="l" style="top:5.8%"></i><b class="v" style="--s:${vs(b, .088, .52)}">${b.t}</b><i class="l" style="bottom:27%"></i><span class="a">${b.a}</span>`;
+const spine = b => b.own ? `<b>${[...b.t.replace(' ', '')].map(c => `<span>${c}</span>`).join('')}</b><u></u><em>${b.call.join('<br>')}</em>` : `<i class="l" style="top:4%"></i><i class="l" style="top:5.8%"></i><b class="v" style="--s:${vs(b, .088, .52)}">${b.t}</b><i class="l" style="bottom:27%"></i><span class="a"${b.a.length > 3 ? ` style="font-size:calc(var(--h)*.05)"` : ''}>${b.a}</span>`;
 // 표지 그림: 지은이마다 고른 무늬를 책마다 다르게 놓는다
 const motif = b => { let s = [...b.id].reduce((a, c) => a * 31 + c.charCodeAt(0) & 65535, 7) + 1; const R = () => (s = s * 16807 % 2147483647) / 2147483647, k = b.k, o = []; R(); R(); const m = s % 4;
   if (m === 0) for (let i = 0; i < 9; i++) o.push(`<path d="M0 ${22 + i * 8}Q25 ${10 + i * 8 + R() * 16} 50 ${22 + i * 8}T100 ${22 + i * 8}" fill="none" stroke="${k}" stroke-width="${.8 + i * .28}"/>`);
@@ -142,7 +144,7 @@ const motif = b => { let s = [...b.id].reduce((a, c) => a * 31 + c.charCodeAt(0)
   else if (m === 2) for (let i = 0; i < 15; i++) { const x = 4 + i * 6.6, y = 12 + R() * 45; o.push(`<path d="M${x} ${y}V94" stroke="${k}" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="${1.8 + R() * 2.4}" fill="${k}"/>`) }
   else for (let i = 0; i < 5; i++) o.push(`<path d="M${-10 + i * 5} 95L${18 + i * 14 + R() * 10} ${20 + i * 12}L${95 + i * 6} 95Z" fill="${k}" opacity="${.28 + i * .15}"/>`);
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${o.join('')}</svg>` };
-const cover = b => `<div class="cover" style="${look(b)}">` + (b.own ? `${wedge}<b>${b.t}</b><small>장편소설</small>` : `${motif(b)}<b class="n" style="--s:${Math.min(.105, .5 / Math.max(...b.t.split(' ').map(x => x.length), 4.5)).toFixed(3)}">${b.t}</b><p>${b.a}</p>`) + `</div>`;
+const cover = b => `<div class="cover" style="${look(b)}">` + (b.own ? `${wedge}<b>${b.t}</b><small>장편소설</small>` : `${motif(b)}<b class="n" style="--s:${Math.min(b.id === 'yun' ? .075 : .105, .5 / Math.max(...b.t.split(' ').map(x => x.length), 4.5)).toFixed(3)}">${b.t}</b><p>${b.a}</p>`) + `</div>`;
 
 // ---------- 서가. 칸마다 이름표를 달고 읽을 수 있는 책만 꽂는다
 function shelves() {
