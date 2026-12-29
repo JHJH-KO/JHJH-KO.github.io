@@ -52,7 +52,7 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:12p
 <script>
 Object.assign(WORDS, {
   '공들여 만든 게임': ['The big ones', 'じっくり作ったゲーム', '精心制作的游戏', 'Los más trabajados'], '가볍게 한 판': ['Quick games', '気軽に一回', '轻松来一局', 'Partidas rápidas'], '쉬어 가는 곳': ['Not games', 'ひと休み', '歇一歇', 'Para descansar'],
-  '칠 분': ['Seven Minutes', '七分', '七分钟', 'Siete minutos'], '머릿속이 남과 다른 사람이 되어 겪는 1인칭 공포': ['First-person horror inside a mind unlike your own (in Korean)', '人とは違う頭の中を体験する一人称ホラー（韓国語）', '第一人称体验异于常人之心的恐怖故事（韩语）', 'Terror en primera persona dentro de una mente distinta (en coreano)'], 'PC와 폰, 2부까지 공개, 저장됨': ['PC and phone, Parts 1 and 2 out now, saves progress', 'PCとスマホ、第2部まで公開中、セーブあり', '电脑和手机，已公开至第二部，可存档', 'PC y móvil, partes 1 y 2 disponibles, guarda el progreso'],
+  '칠 분': ['Seven Minutes', '七分', '七分钟', 'Siete minutos'], '머릿속이 남과 다른 사람이 되어 겪는 1인칭 공포': ['First-person horror inside a mind unlike your own (in Korean)', '人とは違う頭の中を体験する一人称ホラー（韓国語）', '第一人称体验异于常人之心的恐怖故事（韩语）', 'Terror en primera persona dentro de una mente distinta (en coreano)'], 'PC와 폰, 4부 완결, 저장됨': ['PC and phone, complete in 4 parts, saves progress', 'PCとスマホ、全4部完結、セーブあり', '电脑和手机，全四部完结，可存档', 'PC y móvil, completo en 4 partes, guarda el progreso'],
   '저장소': ['Storehouse', '倉庫', '仓库', 'Almacén'], '브라우저에서 바로 하는 게임과 책을 모아 둔 곳': ['Games and books that open right in your browser', 'ブラウザですぐ遊べるゲームと本の置き場', '在浏览器里直接玩的游戏和书', 'Juegos y libros que se abren en el navegador'],
   '시계방': ['Watch Shop', '時計店', '钟表店', 'Relojería'], '시계를 고치고 만들어 파는 시계방': ['Repair watches, build your own and sell them', '時計を直し、作って売る店', '修表、做表、卖表的小店', 'Repara relojes, crea los tuyos y véndelos'],
   '맞짱': ['Alley Brawl', '路地裏ケンカ', '巷战', 'Pelea callejera'], '좌우로 몰려오는 놈들을 때려눕히는 게임': ['Knock down everyone who comes at you, left and right', '左右から来る連中をなぐり倒すゲーム', '打倒从左右两边冲来的家伙', 'Tumba a todos los que vienen por ambos lados'], '철거': ['Demolition', '解体', '拆楼', 'Demolición'], '대포를 쏴서 건물을 통째로 무너뜨리는 게임': ['Blast whole buildings to rubble', '大砲で建物をまるごと崩すゲーム', '用大炮把整栋楼轰塌', 'Derriba edificios enteros a cañonazos'], '굴착': ['Drill Through', '掘削', '钻地', 'Taladro'], '드릴을 키워 지구를 뚫는 게임': ['Upgrade your drill and dig through the Earth', 'ドリルを強くして地球を貫くゲーム', '升级钻头、钻穿地球的游戏', 'Mejora tu taladro y atraviesa la Tierra'],
@@ -68,7 +68,7 @@ const num = (s, n) => trs(s).replace('#', n);
 if (LNG === 'ja' || LNG === 'zh') { const [a, b] = LNG === 'ja' ? ['Shippori Mincho', 'IBM Plex Sans JP'] : ['Noto Serif SC', 'Noto Sans SC'], l = document.createElement('link'), c = document.createElement('style'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${a.replace(/ /g, '+')}:wght@600&family=${b.replace(/ /g, '+')}:wght@400;600&display=swap`; c.textContent = `body{font-family:"${b}",sans-serif;word-break:normal}h1,h2{font-family:"${a}",serif}`; document.head.append(l, c) }
 document.title = trs('저장소'); { const h = document.querySelector('header'); h.querySelector('h1').textContent = trs('저장소'); h.querySelector('p').textContent = trs('브라우저에서 바로 하는 게임과 책을 모아 둔 곳'); h.append(langPick()) }
 const GAMES = [['공들여 만든 게임', 'big', [
-  ['chilbun', '칠 분', '머릿속이 남과 다른 사람이 되어 겪는 1인칭 공포', 'PC와 폰, 2부까지 공개, 저장됨'],
+  ['chilbun', '칠 분', '머릿속이 남과 다른 사람이 되어 겪는 1인칭 공포', 'PC와 폰, 4부 완결, 저장됨'],
   ['watch', '시계방', '시계를 고치고 만들어 파는 시계방', 'PC와 폰, 저장됨'],
   ['mech', '조립', '기계를 조립하는 게임', LNG === 'ko' ? 'PC와 폰, 저장됨' : 'PC와 폰, 조립 저장됨'],
   ['torment', '실험', '죽지 않는 괴물을 마음껏 부수는 게임', 'PC와 폰, 잔인한 표현']]],
