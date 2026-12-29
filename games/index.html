@@ -25,7 +25,8 @@ section{padding-top:20px}section+section{padding-top:60px}
 h2{font:600 26px/1.25 Hahmlet,serif;margin:0;padding-bottom:10px}
 .g{display:grid;gap:36px 28px}
 .big{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
-.few{grid-template-columns:repeat(5,1fr);gap:28px 20px}
+@media(min-width:900px){.big a:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:end}}
+.few{grid-template-columns:repeat(3,1fr);gap:28px 20px}
 .calm{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
 a{color:inherit;text-decoration:none;display:block}
 img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
@@ -35,7 +36,6 @@ h3{font:600 28px/1.2 Hahmlet,serif;margin:14px 0 4px}
 .dan{display:block;overflow:visible;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .hd .dan{flex:none;height:92px;width:76px;margin:-34px 6px 0 0}
 body>.dan{display:none;position:fixed;bottom:0;width:calc(var(--side) - 24px);max-width:190px;height:auto}
-@media(max-width:999px){.few{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
 @media(max-width:640px){.few{grid-template-columns:1fr;gap:18px}.few a,.calm a{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:center}.few h3{margin-top:0}.few h3,.calm h3{font-size:20px}.few small,.calm small{margin-top:3px}.g{gap:28px}.calm{gap:18px}}
 @media(min-width:1000px){:root{--side:clamp(112px,calc((100vw - 1120px)/2),230px)}body>.dan{display:block}.hd .dan{display:none}}
 a p{margin:0;max-width:60ch}
@@ -59,6 +59,7 @@ Object.assign(WORDS, {
   '눈덩이': ['Snowball', '雪だるま式', '滚雪球', 'Bola de nieve'], '섬을 돌아다니며 뭐든 삼키는 눈덩이': ['Roam an island and swallow everything on it', '島を転がり、何でも飲み込む雪玉', '在岛上到处滚、见什么吞什么的雪球', 'Recorre una isla y trágatelo todo'], '구슬': ['Marbles', 'ビー玉', '弹珠', 'Canicas'], '못을 바꿔 가며 구슬 연쇄를 만드는 게임': ['Rebuild the board and set off huge chains', '釘を替えてビー玉の連鎖を起こすゲーム', '更换钉子、引发弹珠连锁的游戏', 'Cambia los clavos y provoca cadenas enormes'], 'PC와 폰, 한 판 4분': ['PC and phone, 4-minute rounds', 'PCとスマホ、1回4分', '电脑和手机，一局4分钟', 'PC y móvil, partidas de 4 minutos'], 'PC와 폰, 한 판 2분': ['PC and phone, 2-minute rounds', 'PCとスマホ、1回2分', '电脑和手机，一局2分钟', 'PC y móvil, partidas de 2 minutos'], '최고 #점': ['Best: # points', '最高 #点', '最高#分', 'Récord: # puntos'], '최고 #m': ['Best: # m', '最高 #m', '最远#米', 'Récord: # m'],
   '오르골': ['Music Box', 'オルゴール', '八音盒', 'Caja de música'], '종이에 구멍을 뚫고 손잡이를 돌려 듣는 오르골': ['Punch holes in paper, turn the crank and listen', '紙に穴をあけ、ハンドルを回して聴くオルゴール', '在纸上打孔，摇动手柄来听的八音盒', 'Perfora el papel, gira la manivela y escucha'],
   '열람실': ['Reading Room', '閲覧室', '阅览室', 'Sala de lectura'], '책을 꺼내 한 장씩 넘겨 읽는 도서관': ['Take a book off the shelf and turn its pages', '本を取り出し、一枚ずつめくって読む図書館', '取下一本书，一页页翻着读的图书馆', 'Saca un libro y pasa sus páginas una a una'],
+  '칠 분 PC판': ['Seven Minutes, PC edition', '七分 PC版', '七分钟 PC版', 'Siete minutos, edición PC'], '역 유실물센터에서 시작하는 1인칭 공포, 첫 장면': ['First-person horror in a station lost-and-found, opening scene', '駅の遺失物センターから始まる一人称ホラー、最初の場面', '从车站失物招领处开始的第一人称恐怖，第一幕', 'Terror en primera persona en objetos perdidos, primera escena'], '윈도우용 내려받기': ['Windows download, in Korean', 'Windows用ダウンロード、韓国語', 'Windows版下载，韩语', 'Descarga para Windows, en coreano'],
   '조립': ['Assembly', '組立', '组装', 'Montaje'], '기계를 조립하는 게임': ['A game about assembling a machine', '機械を組み立てるゲーム', '组装机器的游戏', 'Un juego de montar una máquina'],
   '실험': ['Experiment', '実験', '实验', 'Experimento'], '죽지 않는 괴물을 마음껏 부수는 게임': ['Wreck a monster that cannot die', '死なない怪物を好きなだけ壊すゲーム', '尽情破坏不死怪物的游戏', 'Destroza a un monstruo que no puede morir'],
   'PC와 폰, 저장됨': ['PC and phone, saves progress', 'PCとスマホ、自動保存', '电脑和手机，自动保存', 'PC y móvil, guarda el progreso'], 'PC와 폰, 읽던 쪽 저장됨': ['PC and phone, books in Korean', 'PCとスマホ、本は韓国語', '电脑和手机，书为韩语', 'PC y móvil, libros en coreano'], 'PC와 폰, 잔인한 표현': ['PC and phone, graphic violence, in Korean', 'PCとスマホ、残酷な表現あり、韓国語', '电脑和手机，含血腥内容，韩语', 'PC y móvil, violencia explícita, en coreano'], 'PC와 폰, 조립 저장됨': ['PC and phone, saves progress, in Korean', 'PCとスマホ、自動保存、韓国語', '电脑和手机，自动保存，韩语', 'PC y móvil, guarda el progreso, en coreano'],
@@ -69,10 +70,11 @@ if (LNG === 'ja' || LNG === 'zh') { const [a, b] = LNG === 'ja' ? ['Shippori Min
 document.title = trs('저장소'); { const h = document.querySelector('header'); h.querySelector('h1').textContent = trs('저장소'); h.querySelector('p').textContent = trs('브라우저에서 바로 하는 게임과 책을 모아 둔 곳'); h.append(langPick()) }
 const GAMES = [['오래 붙잡는 게임', 'big', [
   ['chilbun', '칠 분', '머릿속이 남과 다른 사람이 되어 겪는 1인칭 공포', 'PC와 폰, 4부 완결, 저장됨'],
+  ['chilbun-pc', '칠 분 PC판', '역 유실물센터에서 시작하는 1인칭 공포, 첫 장면', '윈도우용 내려받기'],
   ['watch', '시계방', '시계를 고치고 만들어 파는 시계방', 'PC와 폰, 저장됨'],
-  ['mech', '조립', '기계를 조립하는 게임', LNG === 'ko' ? 'PC와 폰, 저장됨' : 'PC와 폰, 조립 저장됨'],
   ['torment', '실험', '죽지 않는 괴물을 마음껏 부수는 게임', 'PC와 폰, 잔인한 표현']]],
   ['가볍게 한 판', 'few', [
+  ['mech', '조립', '기계를 조립하는 게임', LNG === 'ko' ? 'PC와 폰, 저장됨' : 'PC와 폰, 조립 저장됨'],
   ['fight', '맞짱', '좌우로 몰려오는 놈들을 때려눕히는 게임', 'PC와 폰, 한 판 4분'],
   ['smash', '철거', '대포를 쏴서 건물을 통째로 무너뜨리는 게임', 'PC와 폰, 한 판 4분'],
   ['dig', '굴착', '드릴을 키워 지구를 뚫는 게임', 'PC와 폰, 저장됨'],
