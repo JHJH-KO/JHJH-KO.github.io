@@ -35,7 +35,7 @@ float bw=smoothstep(.04,.14,dm.b)*(1.-smoothstep(.25,.5,dm.b)),bb=smoothstep(.58
 if(vE.x+vE.y+vE.z+vE.w>.01){float e5=vn(vR*5.)*.6+n2*.4,ic=smoothstep(0.,.22,vE.x*1.3-e5-.1);c=mix(c,mix(vec3(.13,.27,.37),vec3(.5,.66,.75),smoothstep(.3,.8,n2*.6+nz*.4)),ic*.82);gR=mix(gR,mix(.08,.6,nz),ic);gH+=ic*n2*.014;
 float oi=smoothstep(0.,.1,vE.y*1.25-e5-.1);c*=1.-oi*.82;gR=mix(gR,.05,oi);float ac=smoothstep(0.,.15,vE.w*1.25-e5-.1);c*=1.-ac*.34;gR=mix(gR,.09,ac);
 gE=vec3(1.5,.24,.015)*smoothstep(.56,.74,vn(vR*19.+vec3(0.,-uT*.4,0.))*.6+nz*.4)*bn*vE.z;}
-if(!gl_FrontFacing){c=meat(vR,.5);gR=.35;}c=mix(c,vec3(.05,.04,.035),clamp(vF.w*1.6,0.,1.));diffuseColor.rgb=c;`)
+if(!gl_FrontFacing){if(vF.y>90.&&abs(vR.x)>1.25&&vR.y<1.75){c*=.3;gR=.8;}else{c=meat(vR,.5);gR=.35;}}c=mix(c,vec3(.05,.04,.035),clamp(vF.w*1.6,0.,1.));diffuseColor.rgb=c;`)
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gE;').replace('#include <normal_fragment_maps>', 'normal=bmp(normal,gH);')
     .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nfloat rf=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.9,.25,.2)*rf*.7;');
 });
