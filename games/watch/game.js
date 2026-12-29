@@ -876,10 +876,10 @@ function hud(dt, now) {
   if (lb.textContent && !touch && !(act && act.ty !== 'p')) { lb.hidden = false; lb.style.left = cx + 'px'; lb.style.top = cy + 'px' }
 }
 function setLv(n) { lv = n; try { sessionStorage.setItem('sigyebang_lv', n) } catch (e) { } PR = Math.min(PR0, LV[n][0]); hq = LV[n][1]; const z = lvS(n); for (const l of SUNS) if (l.shadow.mapSize.x !== z) { l.shadow.mapSize.set(z, z); if (l.shadow.map) { l.shadow.map.dispose(); l.shadow.map = null } } shN = 1; R.setPixelRatio(PR); fit(); fa = [] }
-// 45장마다 가운데 값을 본다. 세 단계를 내려도 그대로면 화질 탓이 아니므로 되돌리고 그만둔다
-const LQ = { m: 0, bad: 0, from: 0, end: 0 }; function pace(d) {
-  if (LQ.end || d > 250) return; fa.push(d); if (fa.length < 55 && (fa.length < 18 || fa.reduce((a, b) => a + b) < 1200)) return; const a = fa.slice(6).sort((x, y) => x - y), m = a[a.length >> 1]; fa = []; if (LQ.m) { LQ.bad = m > LQ.m * .93 ? LQ.bad + 1 : 0; if (!LQ.bad) LQ.from = lv; if (LQ.bad > 2) { LQ.end = 1; setLv(LQ.from); return } LQ.m = 0 }
-  if (m < 22) return; let n = Math.min(LV.length - 1, lv + (m > 60 ? 2 : 1)); while (n < LV.length && lvK(n) === lvK(lv)) n++; if (n >= LV.length) { LQ.end = 1; if (LQ.bad) setLv(LQ.from); return } if (!LQ.bad) LQ.from = lv; LQ.m = m; setLv(n);
+// 45장마다 평균을 본다. 세 단계를 내려도 그대로면, 잰 것 가운데 충분히 빠르면서 화질이 제일 좋은 단계로 돌아가 그만둔다
+const LQ = { m: 0, bad: 0, seen: {}, end: 0 }; function pace(d) {
+  if (LQ.end || d > 250) return; fa.push(d); if (fa.length < 55 && (fa.length < 18 || fa.reduce((a, b) => a + b) < 1200)) return; const a = fa.slice(6).sort((x, y) => x - y).slice(0, -2), m = a.reduce((x, y) => x + y) / a.length; fa = []; if (m < 22) { LQ.seen = {}; LQ.m = LQ.bad = 0; return } LQ.seen[lv] = m;
+  const done = () => { LQ.end = 1; const b = Math.min(...Object.values(LQ.seen)); setLv(+Object.keys(LQ.seen).find(k => LQ.seen[k] <= b * 1.06)) }; if (LQ.m) { LQ.bad = m > LQ.m * .95 ? LQ.bad + 1 : 0; if (LQ.bad > 2) return done() } let n = Math.min(LV.length - 1, lv + (m > 60 ? 2 : 1)); while (n < LV.length && lvK(n) === lvK(lv)) n++; if (n >= LV.length) return done(); LQ.m = m; setLv(n);
 }
 let fr0 = 0, shA = 0; const ticks = () => J && amp > 1 && CAL[J.cal].ty === 'm'; const live = () => performance.now() < awake || act && act.ty || tw.length || pops.length || wnd || dtw || C.gz || J && flipA !== J.flip || kv.some(v => v);
 function frame(now) {

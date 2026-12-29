@@ -34,5 +34,5 @@
 <script>fetch("v.txt",{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();if(/^\d+$/.test(t)&&t!=="4"&&!location.search.includes("v="+t))location.replace("?v="+t+location.hash)}).catch(()=>{})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.onerror=(m,s,l)=>{window.ERR=(window.ERR||[]).concat(m+' '+(s||'').split('/').pop()+':'+l);if(!window.THREE||/WebGL/.test(m)){const d=document.createElement('div');d.id='err';d.textContent=trs('3D 화면을 띄우지 못했습니다. 새로고침하거나 다른 브라우저로 열어 주세요.');document.body.append(d)}};</script>
-<script>trPage()</script><script src="../vol.js?v=2"></script><script src="../fast.js?v=1"></script><script src="songs.js?v=3"></script><script src="sound.js?v=3"></script><script src="box.js?v=3"></script><script src="game.js?v=3"></script>
+<script>trPage()</script><script src="../vol.js?v=2"></script><script src="../fast.js?v=2"></script><script src="songs.js?v=3"></script><script src="sound.js?v=3"></script><script src="box.js?v=3"></script><script src="game.js?v=3"></script>
 </body></html>
