@@ -69,7 +69,6 @@ const num = (s, n) => trs(s).replace('#', n);
 if (LNG === 'ja' || LNG === 'zh') { const [a, b] = LNG === 'ja' ? ['Shippori Mincho', 'IBM Plex Sans JP'] : ['Noto Serif SC', 'Noto Sans SC'], l = document.createElement('link'), c = document.createElement('style'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${a.replace(/ /g, '+')}:wght@600&family=${b.replace(/ /g, '+')}:wght@400;600&display=swap`; c.textContent = `body{font-family:"${b}",sans-serif;word-break:normal}h1,h2{font-family:"${a}",serif}`; document.head.append(l, c) }
 document.title = trs('저장소'); { const h = document.querySelector('header'); h.querySelector('h1').textContent = trs('저장소'); h.querySelector('p').textContent = trs('브라우저에서 바로 하는 게임과 책을 모아 둔 곳'); h.append(langPick()) }
 const GAMES = [['오래 붙잡는 게임', 'big', [
-  ['chilbun', '칠 분', '머릿속이 남과 다른 사람이 되어 겪는 1인칭 공포', 'PC와 폰, 4부 완결, 저장됨'],
   ['chilbun-pc', '칠 분 PC판', '역 유실물센터에서 시작하는 1인칭 공포, 첫 장면', '윈도우용 내려받기'],
   ['watch', '시계방', '시계를 고치고 만들어 파는 시계방', 'PC와 폰, 저장됨'],
   ['torment', '실험', '죽지 않는 괴물을 마음껏 부수는 게임', 'PC와 폰, 잔인한 표현']]],
